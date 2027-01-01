@@ -19,7 +19,7 @@
     { href: "compare.html", page: "compare", icon: "⚖️", label: "Match Comparison" },
     { href: "heatmap.html", page: "heatmap", icon: "🗺️", label: "Court Heatmap" },
     { href: "report.html", page: "report", icon: "📄", label: "PDF Match Report" },
-    { href: "about.html", page: "about", icon: "ℹ️", label: "About & 30-Day Plan" },
+    { href: "about.html", page: "about", icon: "ℹ️", label: "About the System" },
     { href: "contact.html", page: "contact", icon: "✉️", label: "Contact / Feedback" },
     { href: "profile.html", page: "profile", icon: "👤", label: "Profile & Settings" }
   ];
@@ -149,7 +149,7 @@
         <div>
           <h4>Project</h4>
           <a href="report.html">PDF Match Report</a>
-          <a href="about.html">About &amp; 30-Day Plan</a>
+          <a href="about.html">About the System</a>
           <a href="contact.html">Contact / Feedback</a>
           <a href="profile.html">Profile &amp; Settings</a>
         </div>
