@@ -3,331 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Analytics Dashboard — Ace</title>
-<style>
-/* ============================================================
-   ACE — AI Pickleball Analytics
-   Design tokens grounded in the sport itself: the court's own
-   blue-play-area / green-out-of-bounds palette, a sky-to-court
-   gradient, and a cloud-band motif borrowed from the reference
-   collage, reinterpreted around a motion-tracked player.
-   ============================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-
-:root{
-  /* --- color tokens --- */
-  --sky-top:      #6FA8D8;
-  --sky-mid:      #4A86C8;
-  --court-blue:   #2E5FA3;
-  --court-blue-deep: #17335C;
-  --court-green:  #3C8654;
-  --court-green-deep: #245334;
-  --sunlight:     #D8E85B;
-  --sunlight-soft:#EAF29B;
-  --chalk:        #F7F5EF;
-  --cloud:        #EDEFE4;
-  --ink:          #14203A;
-  --ink-soft:     #4A5670;
-  --line:         rgba(20,32,58,0.10);
-
-  /* --- type tokens --- */
-  --font-script: 'Dancing Script', cursive;
-  --font-display:'Playfair Display', serif;
-  --font-body:   'Poppins', sans-serif;
-  --font-mono:   'Space Mono', monospace;
-
-  --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 28px;
-  --shadow-soft: 0 20px 60px -20px rgba(20,32,58,0.25);
-  --shadow-card: 0 10px 30px -12px rgba(20,32,58,0.18);
-}
-
-*{ box-sizing:border-box; }
-html{ scroll-behavior:smooth; }
-body{
-  margin:0;
-  font-family:var(--font-body);
-  color:var(--ink);
-  background:var(--chalk);
-  -webkit-font-smoothing:antialiased;
-}
-img,svg{ display:block; max-width:100%; }
-a{ color:inherit; text-decoration:none; }
-button{ font-family:inherit; cursor:pointer; }
-ul{ margin:0; padding:0; list-style:none; }
-h1,h2,h3,h4{ font-family:var(--font-display); margin:0; line-height:1.15; font-weight:600; }
-p{ margin:0; }
-
-:focus-visible{
-  outline:3px solid var(--sunlight);
-  outline-offset:3px;
-}
-
-@media (prefers-reduced-motion: reduce){
-  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
-}
-
-.eyebrow{
-  font-family:var(--font-mono);
-  font-size:0.72rem;
-  letter-spacing:0.16em;
-  text-transform:uppercase;
-  color:var(--court-blue);
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-}
-.eyebrow::before{
-  content:"";
-  width:16px; height:2px;
-  background:var(--sunlight);
-  display:inline-block;
-}
-
-.wrap{
-  max-width:1200px;
-  margin:0 auto;
-  padding:0 32px;
-}
-
-/* ---------------- NAV ---------------- */
-.site-nav{
-  position:sticky; top:0; z-index:200;
-  background:rgba(247,245,239,0.86);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-}
-.nav-inner{
-  max-width:1200px; margin:0 auto; padding:14px 32px;
-  display:flex; align-items:center; justify-content:space-between; gap:24px;
-}
-.brand{
-  font-family:var(--font-script);
-  font-size:2rem;
-  font-weight:700;
-  background:linear-gradient(100deg, var(--court-blue) 10%, var(--court-green) 55%, var(--sunlight) 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  letter-spacing:0.5px;
-}
-.nav-links{
-  display:flex; align-items:center; gap:4px; flex-wrap:wrap;
-}
-.nav-links a{
-  font-size:0.86rem; font-weight:500; padding:9px 14px; border-radius:999px;
-  color:var(--ink-soft); transition:background .18s ease, color .18s ease;
-  display:inline-flex; align-items:center; gap:6px;
-}
-.nav-links a:hover{ background:var(--cloud); color:var(--ink); }
-.nav-links a.active{ background:var(--court-blue); color:#fff; }
-.nav-cta{ display:flex; align-items:center; gap:10px; }
-.nav-user{
-  font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-soft);
-  display:none; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--line); border-radius:999px;
-}
-.nav-toggle{
-  display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px;
-}
-.nav-toggle span{ width:22px; height:2px; background:var(--ink); display:block; }
-
-/* ---------------- BUTTONS ---------------- */
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  font-weight:600; font-size:0.92rem; padding:13px 26px; border-radius:999px;
-  border:1px solid transparent; transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
-  white-space:nowrap;
-}
-.btn:active{ transform:scale(0.97); }
-.btn-primary{
-  background:linear-gradient(120deg, var(--court-blue), var(--court-green));
-  color:#fff; box-shadow:0 10px 24px -8px rgba(46,95,163,0.55);
-}
-.btn-primary:hover{ box-shadow:0 14px 30px -8px rgba(46,95,163,0.7); transform:translateY(-1px); }
-.btn-sun{
-  background:var(--sunlight); color:var(--court-blue-deep);
-  box-shadow:0 10px 24px -10px rgba(216,232,91,0.8);
-}
-.btn-sun:hover{ transform:translateY(-1px); box-shadow:0 14px 28px -10px rgba(216,232,91,0.95); }
-.btn-ghost{
-  background:transparent; border-color:var(--line); color:var(--ink);
-}
-.btn-ghost:hover{ background:var(--cloud); }
-.btn-outline-light{
-  background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.5); color:#fff;
-}
-.btn-outline-light:hover{ background:rgba(255,255,255,0.22); }
-.btn-block{ width:100%; }
-.btn-sm{ padding:8px 16px; font-size:0.8rem; }
-.btn[disabled]{ opacity:0.5; cursor:not-allowed; transform:none !important; }
-
-/* ---------------- CLOUD DIVIDER ---------------- */
-.cloud-divider{ display:block; width:100%; line-height:0; }
-.cloud-divider svg{ width:100%; height:auto; display:block; }
-
-/* ---------------- CARDS / PANELS ---------------- */
-.panel{
-  background:#fff; border:1px solid var(--line); border-radius:var(--radius-md);
-  box-shadow:var(--shadow-card);
-}
-.stat-card{
-  background:#fff; border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:22px 24px; box-shadow:var(--shadow-card);
-}
-.stat-card .label{
-  font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft);
-}
-.stat-card .value{
-  font-family:var(--font-display); font-size:2.1rem; font-weight:700; margin-top:6px; color:var(--court-blue-deep);
-}
-.stat-card .delta{ font-family:var(--font-mono); font-size:0.75rem; margin-top:4px; }
-.delta.up{ color:var(--court-green-deep); }
-.delta.down{ color:#a3413a; }
-
-/* ---------------- FOOTER ---------------- */
-.site-footer{
-  background:var(--court-blue-deep); color:rgba(255,255,255,0.82);
-  padding:56px 0 28px; margin-top:100px;
-}
-.footer-grid{
-  display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:32px;
-}
-.footer-brand{
-  font-family:var(--font-script); font-size:2.1rem; color:var(--sunlight);
-}
-.footer-grid h4{ font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:14px; font-weight:600;}
-.footer-grid a{ display:block; font-size:0.88rem; padding:6px 0; color:rgba(255,255,255,0.85); }
-.footer-grid a:hover{ color:var(--sunlight); }
-.footer-bottom{
-  border-top:1px solid rgba(255,255,255,0.14); margin-top:40px; padding-top:20px;
-  display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:rgba(255,255,255,0.5);
-  font-family:var(--font-mono);
-}
-
-/* ---------------- PAGE HERO (inner pages) ---------------- */
-.page-hero{
-  background:linear-gradient(160deg, var(--court-blue-deep), var(--court-blue) 60%, var(--court-green) 130%);
-  color:#fff; padding:64px 0 46px;
-}
-.page-hero .eyebrow{ color:var(--sunlight-soft); }
-.page-hero .eyebrow::before{ background:var(--sunlight); }
-.page-hero h1{ color:#fff; font-size:clamp(2rem, 4vw, 2.8rem); margin-top:10px; }
-.page-hero p{ color:rgba(255,255,255,0.82); max-width:620px; margin-top:14px; font-size:1.02rem; line-height:1.6; }
-
-.section{ padding:64px 0; }
-.section-head{ margin-bottom:34px; max-width:640px; }
-.section-head h2{ font-size:clamp(1.5rem,3vw,2.1rem); margin-top:10px; }
-.section-head p{ color:var(--ink-soft); margin-top:12px; line-height:1.6; }
-
-/* ---------------- FORM ELEMENTS ---------------- */
-.field{ margin-bottom:18px; }
-.field label{
-  display:block; font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.08em;
-  text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px;
-}
-.field input, .field select, .field textarea{
-  width:100%; padding:13px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
-  font-family:var(--font-body); font-size:0.95rem; background:#fff; color:var(--ink);
-  transition:border-color .15s ease, box-shadow .15s ease;
-}
-.field input:focus, .field select:focus, .field textarea:focus{
-  border-color:var(--court-blue); box-shadow:0 0 0 4px rgba(46,95,163,0.12); outline:none;
-}
-.field-error{ font-size:0.78rem; color:#b1453d; margin-top:6px; display:none; font-family:var(--font-mono); }
-.field.invalid input{ border-color:#b1453d; }
-.field.invalid .field-error{ display:block; }
-.password-wrap{ position:relative; }
-.password-toggle{
-  position:absolute; right:12px; top:50%; transform:translateY(-50%);
-  background:none; border:none; font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-soft);
-  letter-spacing:0.05em; text-transform:uppercase;
-}
-.password-toggle:hover{ color:var(--court-blue); }
-.strength-meter{ height:4px; border-radius:4px; background:var(--line); margin-top:8px; overflow:hidden; }
-.strength-meter span{ display:block; height:100%; width:0%; background:#b1453d; transition:width .2s ease, background .2s ease; }
-
-.method-switch{
-  display:flex; background:var(--cloud); border-radius:999px; padding:4px; margin-bottom:22px;
-}
-.method-switch button{
-  flex:1; border:none; background:none; padding:10px; border-radius:999px; font-size:0.85rem; font-weight:600; color:var(--ink-soft);
-  transition:background .18s ease, color .18s ease;
-}
-.method-switch button.active{ background:#fff; color:var(--court-blue-deep); box-shadow:var(--shadow-card); }
-
-.checkbox-row{ display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--ink-soft); }
-
-/* ---------------- SKELETON / MOTION FIGURE ---------------- */
-.motion-figure line, .motion-figure circle{
-  stroke:var(--sunlight); stroke-width:2.4; fill:none; stroke-linecap:round;
-}
-.motion-figure circle{ fill:var(--sunlight); stroke:none; }
-.motion-trail{ stroke:rgba(216,232,91,0.55); stroke-width:2; fill:none; stroke-dasharray:6 8; }
-
-/* ---------------- UTILS ---------------- */
-.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:28px; }
-.grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
-.grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
-.tag{
-  font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
-  padding:5px 10px; border-radius:999px; background:var(--cloud); color:var(--ink-soft); display:inline-block;
-}
-.tag.blue{ background:rgba(46,95,163,0.12); color:var(--court-blue); }
-.tag.green{ background:rgba(60,134,84,0.12); color:var(--court-green-deep); }
-.tag.sun{ background:rgba(216,232,91,0.28); color:#6b6f1a; }
-.divider-line{ height:1px; background:var(--line); border:none; margin:0; }
-
-.auth-shell{
-  min-height:calc(100vh - 72px);
-  display:grid; grid-template-columns:1fr 1fr;
-}
-.auth-visual{
-  background:linear-gradient(165deg, var(--sky-top), var(--court-blue) 55%, var(--court-green) 130%);
-  position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:48px;
-}
-.auth-visual .quote{ color:#fff; position:relative; z-index:2; }
-.auth-visual .quote .script{ font-family:var(--font-script); font-size:2.4rem; color:var(--sunlight-soft); display:block; }
-.auth-form-side{ display:flex; align-items:center; justify-content:center; padding:48px 32px; }
-.auth-card{ width:100%; max-width:420px; }
-
-/* ---------------- RESPONSIVE ---------------- */
-@media (max-width: 980px){
-  .grid-2{ grid-template-columns:1fr; }
-  .grid-3{ grid-template-columns:1fr 1fr; }
-  .grid-4{ grid-template-columns:1fr 1fr; }
-  .footer-grid{ grid-template-columns:1fr 1fr; }
-  .auth-shell{ grid-template-columns:1fr; }
-  .auth-visual{ display:none; }
-}
-@media (max-width: 760px){
-  .nav-links{
-    position:absolute; top:100%; left:0; right:0; background:var(--chalk); border-bottom:1px solid var(--line);
-    flex-direction:column; align-items:stretch; padding:10px 20px 18px; display:none; gap:2px;
-  }
-  .nav-links.open{ display:flex; }
-  .nav-toggle{ display:flex; }
-  .nav-cta .btn-ghost{ display:none; }
-  .grid-3{ grid-template-columns:1fr; }
-  .grid-4{ grid-template-columns:1fr 1fr; }
-  .wrap{ padding:0 20px; }
-}
-
-</style>
+<title>Analytics Dashboard — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
-  .chart-card{ padding:24px; border-radius:var(--radius-md); background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-card); }
-  .chart-card h3{ font-size:1rem; }
-  .chart-card .sub{ font-size:0.8rem; color:var(--ink-soft); margin-top:4px; }
-  .chart-wrap{ margin-top:16px; height:240px; position:relative; }
-  .heatmap-court{
-    position:relative; aspect-ratio:16/9; border-radius:var(--radius-md); overflow:hidden;
-    background:linear-gradient(135deg, var(--court-blue), var(--court-blue-deep));
+  .hm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hm-tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
   }
-  .heatmap-court .lines{ position:absolute; inset:8% 6%; border:2px solid rgba(255,255,255,0.35); }
-  .heatmap-court .lines::before{ content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(255,255,255,0.35);}
-  .heat-dot{ position:absolute; border-radius:50%; filter:blur(6px); }
-  .match-select{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .match-select select{ padding:10px 14px; border-radius:999px; border:1.5px solid var(--line); font-family:var(--font-mono); font-size:0.8rem; background:#fff; }
+  .hm-tab.active {
+    background: rgba(0,220,255,0.18);
+    border-color: var(--cyan);
+    color: #fff;
+  }
 </style>
 </head>
 <body data-page="dashboard">
@@ -335,58 +31,55 @@ p{ margin:0; }
 <nav class="site-nav" id="ace-nav"></nav>
 
 <header class="page-hero">
-  <div class="wrap" style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;">
+  <div class="wrap hero-row">
     <div>
-      <span class="eyebrow">Step 3 of 3</span>
-      <h1>Analytics dashboard</h1>
-      <p>Every metric Ace extracted from your last upload — rally structure, shot distribution, movement, and speed.</p>
+      <span class="eyebrow">Step 3 · Performance Analytics</span>
+      <h1>Analytics Dashboard</h1>
+      <p>Comprehensive match metrics extracted from YOLOv8, ByteTrack, MediaPipe, and OpenCV homography.</p>
     </div>
-    <div class="match-select">
-      <select id="match-picker">
-        <option>Match — July 20, vs. Player B</option>
-        <option>Match — July 18, vs. Player C</option>
-        <option>Match — July 12, vs. Player D</option>
-      </select>
-      <a href="report.html" class="btn btn-sun btn-sm">Download report</a>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <select class="ace-select-pill" id="match-picker" aria-label="Select match"></select>
+      <a href="compare.html" class="btn btn-ghost btn-sm">⚖️ Compare</a>
+      <a href="report.html" class="btn btn-lime btn-sm">📄 Export Report</a>
     </div>
   </div>
 </header>
 
-<section class="section" style="padding-top:40px;">
+<section class="section" style="padding-top:38px;">
   <div class="wrap grid-4">
-    <div class="stat-card">
-      <div class="label">Matches analyzed</div>
-      <div class="value">32</div>
-      <div class="delta up">↑ 4 this month</div>
+    <div class="stat-card reveal visible">
+      <div class="label">Matches Analyzed</div>
+      <div class="value" id="kpi-matches">—</div>
+      <div class="delta neutral" id="kpi-date">—</div>
     </div>
-    <div class="stat-card">
-      <div class="label">Match winner</div>
-      <div class="value">Player 2</div>
-      <div class="delta up">11 – 9 sets</div>
+    <div class="stat-card reveal visible reveal-delay-1">
+      <div class="label">Match Winner</div>
+      <div class="value" id="kpi-winner">—</div>
+      <div class="delta up" id="kpi-score">—</div>
     </div>
-    <div class="stat-card">
-      <div class="label">Longest rally</div>
-      <div class="value">27</div>
-      <div class="delta up">shots, 3rd set</div>
+    <div class="stat-card reveal visible reveal-delay-2">
+      <div class="label">Longest Rally</div>
+      <div class="value" id="kpi-rally">—</div>
+      <div class="delta neutral" id="kpi-rallies">—</div>
     </div>
-    <div class="stat-card">
-      <div class="label">Avg. ball speed</div>
-      <div class="value">38 km/h</div>
-      <div class="delta down">↓ 2 km/h vs. last match</div>
+    <div class="stat-card reveal visible reveal-delay-3">
+      <div class="label">Avg. Ball Speed</div>
+      <div class="value" id="kpi-speed">—</div>
+      <div class="delta up" id="kpi-acc">—</div>
     </div>
   </div>
 </section>
 
 <section class="section" style="padding-top:0;">
   <div class="wrap grid-2">
-    <div class="chart-card">
-      <h3>Shot distribution</h3>
-      <div class="sub">Stroke classifier output across the full match</div>
+    <div class="chart-card tilt-card reveal">
+      <h3>Shot Distribution</h3>
+      <div class="sub">Rule-based stroke classifier counts across the match</div>
       <div class="chart-wrap"><canvas id="shotChart"></canvas></div>
     </div>
-    <div class="chart-card">
-      <h3>Rally length over time</h3>
-      <div class="sub">Shots per rally, chronological</div>
+    <div class="chart-card tilt-card reveal reveal-delay-1">
+      <h3>Rally Length Timeline</h3>
+      <div class="sub">Shots per rally, chronological sequence</div>
       <div class="chart-wrap"><canvas id="rallyChart"></canvas></div>
     </div>
   </div>
@@ -394,20 +87,53 @@ p{ margin:0; }
 
 <section class="section" style="padding-top:0;">
   <div class="wrap grid-2">
-    <div class="chart-card">
-      <h3>Ball speed &amp; accuracy trend</h3>
-      <div class="sub">Rolling average across sets</div>
+    <div class="chart-card tilt-card reveal">
+      <h3>Ball Speed &amp; Accuracy Trend</h3>
+      <div class="sub">Set-by-set rolling velocity vs. in-court accuracy</div>
       <div class="chart-wrap"><canvas id="speedChart"></canvas></div>
     </div>
-    <div class="chart-card">
-      <h3>Court coverage heatmap</h3>
-      <div class="sub">Player 1 movement density this match</div>
-      <div class="heatmap-court" style="margin-top:16px;">
-        <div class="lines"></div>
-        <div class="heat-dot" style="width:120px;height:120px;left:15%;top:15%;background:rgba(216,232,91,0.55);"></div>
-        <div class="heat-dot" style="width:90px;height:90px;left:40%;top:45%;background:rgba(216,232,91,0.4);"></div>
-        <div class="heat-dot" style="width:100px;height:100px;left:60%;top:20%;background:rgba(60,134,84,0.5);"></div>
-        <div class="heat-dot" style="width:70px;height:70px;left:20%;top:60%;background:rgba(46,95,163,0.5);"></div>
+    <div class="chart-card tilt-card reveal reveal-delay-1">
+      <h3>Shot Accuracy by Stroke Type</h3>
+      <div class="sub">In-bounds percentage using court homography</div>
+      <div class="chart-wrap"><canvas id="accChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="wrap grid-2" style="align-items:stretch;">
+    <div class="chart-card reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h3>Court Coverage Heatmap</h3>
+          <div class="sub">Toggle density layer · <a href="heatmap.html" style="color:var(--cyan);">Open full explorer →</a></div>
+        </div>
+        <div class="hm-tabs" id="hm-tabs">
+          <button type="button" class="hm-tab active" data-layer="p1">P1</button>
+          <button type="button" class="hm-tab" data-layer="p2">P2</button>
+          <button type="button" class="hm-tab" data-layer="ball">Ball</button>
+        </div>
+      </div>
+      <canvas id="dash-heatmap" width="600" height="330" style="width:100%;border-radius:14px;margin-top:16px;border:1px solid rgba(255,255,255,0.1);"></canvas>
+    </div>
+
+    <div class="chart-card reveal reveal-delay-1" style="display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <h3>Key Rally Moments</h3>
+          <div class="sub">Click to jump in TrackPB Live</div>
+        </div>
+        <a href="playback.html" class="btn btn-ghost btn-sm">Open Player</a>
+      </div>
+      <div style="overflow-x:auto;flex:1;">
+        <table class="ace-table">
+          <thead><tr><th>Time</th><th>Player</th><th>Stroke</th><th>Speed</th><th>Conf</th></tr></thead>
+          <tbody id="dash-timeline-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="player.html" class="btn btn-primary btn-sm">🎯 Player Breakdown</a>
+        <a href="insights.html" class="btn btn-ghost btn-sm">🤖 AI Coaching Insights</a>
       </div>
     </div>
   </div>
@@ -415,184 +141,162 @@ p{ margin:0; }
 
 <footer class="site-footer" id="ace-footer"></footer>
 
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
 <script>
-/* ============================================================
-   ACE — shared site behaviour
-   - injects nav + footer on every page (single source of truth)
-   - lightweight mock-auth using localStorage (front-end only demo)
-   - mobile nav toggle
-   ============================================================ */
+  if (window.Chart) {
+    Chart.defaults.font.family = "Poppins, sans-serif";
+    Chart.defaults.color = "rgba(226,232,255,0.68)";
+  }
 
-const ACE_NAV_LINKS = [
-  { href: "index.html",     label: "🏠 Home" },
-  { href: "upload.html",    label: "📂 Upload" },
-  { href: "playback.html",  label: "📹 Playback" },
-  { href: "dashboard.html", label: "📊 Dashboard" },
-  { href: "player.html",    label: "🎯 Players" },
-  { href: "insights.html",  label: "🤖 Insights" },
-  { href: "report.html",    label: "📄 Report" },
-];
+  let match = AceData.getActiveMatch();
+  let hmLayer = "p1";
+  let charts = {};
 
-function aceCurrentUser(){
-  try{ return JSON.parse(localStorage.getItem("ace_current_user") || "null"); }
-  catch(e){ return null; }
-}
+  const picker = document.getElementById("match-picker");
+  function fillPicker() {
+    const list = AceData.loadMatches();
+    picker.innerHTML = list.map(m =>
+      `<option value="${m.id}" ${m.id === match.id ? "selected" : ""}>${m.shortLabel}</option>`
+    ).join("");
+  }
 
-function aceRenderNav(){
-  const mount = document.getElementById("ace-nav");
-  if(!mount) return;
-  const here = (document.body.getAttribute("data-page") || "");
-  const user = aceCurrentUser();
+  function destroyCharts() {
+    Object.values(charts).forEach(c => c && c.destroy && c.destroy());
+    charts = {};
+  }
 
-  const links = ACE_NAV_LINKS.map(l => {
-    const active = l.href.replace(".html","") === here ? " active" : "";
-    return `<a href="${l.href}" class="${active.trim()}">${l.label}</a>`;
-  }).join("");
+  function renderHeatmap() {
+    const pts = hmLayer === "p1" ? match.players.p1.heatPoints
+      : hmLayer === "p2" ? match.players.p2.heatPoints
+      : match.ballHeatPoints;
+    AceData.drawHeatmapCanvas(document.getElementById("dash-heatmap"), pts, { intensity: 1.05, overlayColor: hmLayer === "ball" ? "cyan" : "thermal" });
+  }
 
-  const ctaHtml = user
-    ? `<span class="nav-user" style="display:inline-flex"><span>👋 ${user.name.split(" ")[0]}</span></span>
-       <button class="btn btn-ghost btn-sm" id="ace-logout-btn">Sign out</button>`
-    : `<a href="signin.html" class="btn btn-ghost btn-sm">Sign in</a>
-       <a href="signup.html" class="btn btn-primary btn-sm">Get started</a>`;
+  function renderAll() {
+    const list = AceData.loadMatches();
+    document.getElementById("kpi-matches").textContent = list.length;
+    document.getElementById("kpi-date").textContent = "Latest: " + match.date;
+    document.getElementById("kpi-winner").textContent = match.winner;
+    document.getElementById("kpi-score").textContent = "Score: " + match.score;
+    document.getElementById("kpi-rally").textContent = match.longestRally + " shots";
+    document.getElementById("kpi-rallies").textContent = match.totalRallies + " rallies total";
+    document.getElementById("kpi-speed").textContent = AceData.formatSpeed(match.avgSpeedKmh, match.avgSpeedPxS);
+    document.getElementById("kpi-acc").textContent = "Avg accuracy: " + match.avgAccuracy + "%";
 
-  mount.innerHTML = `
-    <div class="nav-inner">
-      <a href="index.html" class="brand">Ace</a>
-      <button class="nav-toggle" id="ace-nav-toggle" aria-label="Toggle navigation">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="nav-links" id="ace-nav-links">${links}</div>
-      <div class="nav-cta">${ctaHtml}</div>
-    </div>
-  `;
+    // Timeline snippet
+    document.getElementById("dash-timeline-body").innerHTML = (match.timeline || []).slice(0, 6).map(t =>
+      `<tr style="cursor:pointer;" onclick="location.href='playback.html?match=${encodeURIComponent(match.id)}'">
+        <td style="font-family:var(--font-mono);color:var(--lime);">${t.time}</td>
+        <td><span class="tag ${t.player === 'P1' ? 'cyan' : 'violet'}">${t.player}</span></td>
+        <td style="color:#fff;">${t.shot}</td>
+        <td style="font-family:var(--font-mono);">${AceData.formatSpeed(t.speed)}</td>
+        <td style="font-family:var(--font-mono);">${Math.round(t.conf * 100)}%</td>
+      </tr>`
+    ).join("");
 
-  document.getElementById("ace-nav-toggle").addEventListener("click", () => {
-    document.getElementById("ace-nav-links").classList.toggle("open");
-  });
+    renderHeatmap();
 
-  const logoutBtn = document.getElementById("ace-logout-btn");
-  if(logoutBtn){
-    logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("ace_current_user");
-      window.location.href = "index.html";
+    if (!window.Chart) return;
+    destroyCharts();
+
+    const gridColor = "rgba(255,255,255,0.07)";
+    charts.shot = new Chart(document.getElementById("shotChart"), {
+      type: "bar",
+      data: {
+        labels: match.shotDistribution.labels,
+        datasets: [{
+          label: "Shots",
+          data: match.shotDistribution.counts,
+          backgroundColor: ["#00dcff","#3b82f6","#a78bfa","#d8e85b","#22c55e","#f43f5e","#fbbf24","#38bdf8"],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: gridColor } }, x: { grid: { display: false } } }
+      }
+    });
+
+    charts.rally = new Chart(document.getElementById("rallyChart"), {
+      type: "line",
+      data: {
+        labels: match.rallies.map((_, i) => "R" + (i + 1)),
+        datasets: [{
+          label: "Shots per rally",
+          data: match.rallies,
+          borderColor: "#00dcff",
+          backgroundColor: "rgba(0,220,255,0.14)",
+          fill: true, tension: 0.36,
+          pointBackgroundColor: "#d8e85b",
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: gridColor } }, x: { grid: { display: false } } }
+      }
+    });
+
+    charts.speed = new Chart(document.getElementById("speedChart"), {
+      type: "line",
+      data: {
+        labels: match.sets.map(s => s.name),
+        datasets: [
+          { label: "Speed (km/h)", data: match.sets.map(s => s.avgSpeed), borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.14)", fill: true, tension: 0.32, yAxisID: "y" },
+          { label: "Accuracy (%)", data: match.sets.map(s => s.accuracy), borderColor: "#d8e85b", backgroundColor: "rgba(216,232,91,0.14)", fill: true, tension: 0.32, yAxisID: "y1" }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          y: { position: "left", grid: { color: gridColor } },
+          y1: { position: "right", min: 50, max: 100, grid: { display: false } }
+        }
+      }
+    });
+
+    charts.acc = new Chart(document.getElementById("accChart"), {
+      type: "bar",
+      data: {
+        labels: match.shotDistribution.labels,
+        datasets: [{
+          label: "Accuracy (%)",
+          data: match.shotDistribution.accuracy,
+          backgroundColor: match.shotDistribution.accuracy.map(v => v >= 85 ? "rgba(34,197,94,0.78)" : v >= 75 ? "rgba(216,232,91,0.8)" : "rgba(244,63,94,0.78)"),
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { min: 40, max: 100, grid: { color: gridColor } }, y: { grid: { display: false } } }
+      }
     });
   }
-}
 
-function aceRenderFooter(){
-  const mount = document.getElementById("ace-footer");
-  if(!mount) return;
-  mount.innerHTML = `
-    <div class="wrap footer-grid">
-      <div>
-        <div class="footer-brand">Ace</div>
-        <p style="margin-top:14px; font-size:0.88rem; line-height:1.7; color:rgba(255,255,255,0.65); max-width:280px;">
-          Computer vision, biomechanics and physics-based motion modeling for pickleball —
-          built as a research-grade coaching engine.
-        </p>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <a href="upload.html">Upload Analysis</a>
-        <a href="playback.html">Match Playback</a>
-        <a href="dashboard.html">Analytics Dashboard</a>
-        <a href="insights.html">AI Insights</a>
-      </div>
-      <div>
-        <h4>Account</h4>
-        <a href="player.html">Player Performance</a>
-        <a href="report.html">Reports</a>
-        <a href="signin.html">Sign in</a>
-        <a href="signup.html">Create account</a>
-      </div>
-      <div>
-        <h4>Research</h4>
-        <a href="#">Pose Estimation Model</a>
-        <a href="#">Stroke Classifier</a>
-        <a href="#">Physics Engine</a>
-        <a href="#">Publications</a>
-      </div>
-    </div>
-    <div class="wrap footer-bottom">
-      <span>© 2026 Ace Pickleball Intelligence — student research build</span>
-      <span>Built with computer vision + deep learning</span>
-    </div>
-  `;
-}
-
-function aceGuardPage(){
-  // pages that require a signed-in session for the "real product" feel
-  const guarded = ["dashboard","player","upload","playback","insights","report"];
-  const page = document.body.getAttribute("data-page");
-  if(guarded.includes(page) && !aceCurrentUser()){
-    const banner = document.createElement("div");
-    banner.style.cssText = "background:#fff4d6;border-bottom:1px solid #eadfa9;color:#6b5a1a;font-family:var(--font-mono);font-size:0.8rem;text-align:center;padding:10px 16px;";
-    banner.innerHTML = `You're viewing a demo session. <a href="signin.html" style="color:#2E5FA3;font-weight:700;">Sign in</a> to save real matches to your account.`;
-    document.body.insertBefore(banner, document.body.firstChild);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  aceRenderNav();
-  aceRenderFooter();
-  aceGuardPage();
-});
-
-</script>
-<script>
-  const chartFont = { family: 'Poppins', size: 11 };
-  Chart.defaults.font.family = 'Poppins';
-  Chart.defaults.color = '#4A5670';
-
-  new Chart(document.getElementById('shotChart'), {
-    type: 'bar',
-    data: {
-      labels: ['Dink','Drive','Drop','Volley','Smash','Lob'],
-      datasets: [{
-        label: 'Shots',
-        data: [142, 88, 61, 74, 19, 12],
-        backgroundColor: ['#2E5FA3','#3C8654','#D8E85B','#4A86C8','#245334','#6FA8D8'],
-        borderRadius: 8,
-      }]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ display:false } },
-      scales:{ y:{ beginAtZero:true, grid:{ color:'#eee' } }, x:{ grid:{ display:false } } }
-    }
+  document.querySelectorAll("#hm-tabs .hm-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#hm-tabs .hm-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      hmLayer = btn.dataset.layer;
+      renderHeatmap();
+    });
   });
 
-  new Chart(document.getElementById('rallyChart'), {
-    type: 'line',
-    data: {
-      labels: ['1','2','3','4','5','6','7','8','9','10'],
-      datasets: [{
-        label:'Shots per rally',
-        data:[6,9,4,12,8,15,7,11,27,9],
-        borderColor:'#2E5FA3', backgroundColor:'rgba(46,95,163,0.12)', fill:true, tension:0.35, pointBackgroundColor:'#D8E85B', pointRadius:4,
-      }]
-    },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, grid:{color:'#eee'} }, x:{ grid:{display:false} } } }
+  picker.addEventListener("change", () => {
+    AceData.setActiveMatch(picker.value);
+    match = AceData.getMatchById(picker.value);
+    renderAll();
+    aceToast("Loaded " + match.shortLabel);
   });
 
-  new Chart(document.getElementById('speedChart'), {
-    type:'line',
-    data:{
-      labels:['Set 1','Set 2','Set 3'],
-      datasets:[
-        { label:'Speed (km/h)', data:[36,40,38], borderColor:'#3C8654', backgroundColor:'rgba(60,134,84,0.12)', fill:true, tension:0.3, yAxisID:'y' },
-        { label:'Accuracy (%)', data:[81,85,89], borderColor:'#D8E85B', backgroundColor:'rgba(216,232,91,0.2)', fill:true, tension:0.3, yAxisID:'y1' }
-      ]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } } },
-      scales:{
-        y:{ position:'left', grid:{color:'#eee'} },
-        y1:{ position:'right', grid:{display:false}, min:0, max:100 }
-      }
-    }
-  });
+  fillPicker();
+  renderAll();
 </script>
 </body>
 </html>

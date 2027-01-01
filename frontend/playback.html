@@ -3,368 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Match Playback — Ace</title>
+<title>TrackPB Live Playback — Ace</title>
+<link rel="stylesheet" href="assets/ace-core.css">
 <style>
-/* ============================================================
-   ACE — AI Pickleball Analytics
-   Design tokens grounded in the sport itself: the court's own
-   blue-play-area / green-out-of-bounds palette, a sky-to-court
-   gradient, and a cloud-band motif borrowed from the reference
-   collage, reinterpreted around a motion-tracked player.
-   ============================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-
-:root{
-  /* --- color tokens --- */
-  --sky-top:      #6FA8D8;
-  --sky-mid:      #4A86C8;
-  --court-blue:   #2E5FA3;
-  --court-blue-deep: #17335C;
-  --court-green:  #3C8654;
-  --court-green-deep: #245334;
-  --sunlight:     #D8E85B;
-  --sunlight-soft:#EAF29B;
-  --chalk:        #F7F5EF;
-  --cloud:        #EDEFE4;
-  --ink:          #14203A;
-  --ink-soft:     #4A5670;
-  --line:         rgba(20,32,58,0.10);
-
-  /* --- type tokens --- */
-  --font-script: 'Dancing Script', cursive;
-  --font-display:'Playfair Display', serif;
-  --font-body:   'Poppins', sans-serif;
-  --font-mono:   'Space Mono', monospace;
-
-  --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 28px;
-  --shadow-soft: 0 20px 60px -20px rgba(20,32,58,0.25);
-  --shadow-card: 0 10px 30px -12px rgba(20,32,58,0.18);
-}
-
-*{ box-sizing:border-box; }
-html{ scroll-behavior:smooth; }
-body{
-  margin:0;
-  font-family:var(--font-body);
-  color:var(--ink);
-  background:var(--chalk);
-  -webkit-font-smoothing:antialiased;
-}
-img,svg{ display:block; max-width:100%; }
-a{ color:inherit; text-decoration:none; }
-button{ font-family:inherit; cursor:pointer; }
-ul{ margin:0; padding:0; list-style:none; }
-h1,h2,h3,h4{ font-family:var(--font-display); margin:0; line-height:1.15; font-weight:600; }
-p{ margin:0; }
-
-:focus-visible{
-  outline:3px solid var(--sunlight);
-  outline-offset:3px;
-}
-
-@media (prefers-reduced-motion: reduce){
-  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
-}
-
-.eyebrow{
-  font-family:var(--font-mono);
-  font-size:0.72rem;
-  letter-spacing:0.16em;
-  text-transform:uppercase;
-  color:var(--court-blue);
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-}
-.eyebrow::before{
-  content:"";
-  width:16px; height:2px;
-  background:var(--sunlight);
-  display:inline-block;
-}
-
-.wrap{
-  max-width:1200px;
-  margin:0 auto;
-  padding:0 32px;
-}
-
-/* ---------------- NAV ---------------- */
-.site-nav{
-  position:sticky; top:0; z-index:200;
-  background:rgba(247,245,239,0.86);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-}
-.nav-inner{
-  max-width:1200px; margin:0 auto; padding:14px 32px;
-  display:flex; align-items:center; justify-content:space-between; gap:24px;
-}
-.brand{
-  font-family:var(--font-script);
-  font-size:2rem;
-  font-weight:700;
-  background:linear-gradient(100deg, var(--court-blue) 10%, var(--court-green) 55%, var(--sunlight) 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  letter-spacing:0.5px;
-}
-.nav-links{
-  display:flex; align-items:center; gap:4px; flex-wrap:wrap;
-}
-.nav-links a{
-  font-size:0.86rem; font-weight:500; padding:9px 14px; border-radius:999px;
-  color:var(--ink-soft); transition:background .18s ease, color .18s ease;
-  display:inline-flex; align-items:center; gap:6px;
-}
-.nav-links a:hover{ background:var(--cloud); color:var(--ink); }
-.nav-links a.active{ background:var(--court-blue); color:#fff; }
-.nav-cta{ display:flex; align-items:center; gap:10px; }
-.nav-user{
-  font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-soft);
-  display:none; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--line); border-radius:999px;
-}
-.nav-toggle{
-  display:none; flex-direction:column; gap:5px; background:none; border:none; padding:6px;
-}
-.nav-toggle span{ width:22px; height:2px; background:var(--ink); display:block; }
-
-/* ---------------- BUTTONS ---------------- */
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  font-weight:600; font-size:0.92rem; padding:13px 26px; border-radius:999px;
-  border:1px solid transparent; transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
-  white-space:nowrap;
-}
-.btn:active{ transform:scale(0.97); }
-.btn-primary{
-  background:linear-gradient(120deg, var(--court-blue), var(--court-green));
-  color:#fff; box-shadow:0 10px 24px -8px rgba(46,95,163,0.55);
-}
-.btn-primary:hover{ box-shadow:0 14px 30px -8px rgba(46,95,163,0.7); transform:translateY(-1px); }
-.btn-sun{
-  background:var(--sunlight); color:var(--court-blue-deep);
-  box-shadow:0 10px 24px -10px rgba(216,232,91,0.8);
-}
-.btn-sun:hover{ transform:translateY(-1px); box-shadow:0 14px 28px -10px rgba(216,232,91,0.95); }
-.btn-ghost{
-  background:transparent; border-color:var(--line); color:var(--ink);
-}
-.btn-ghost:hover{ background:var(--cloud); }
-.btn-outline-light{
-  background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.5); color:#fff;
-}
-.btn-outline-light:hover{ background:rgba(255,255,255,0.22); }
-.btn-block{ width:100%; }
-.btn-sm{ padding:8px 16px; font-size:0.8rem; }
-.btn[disabled]{ opacity:0.5; cursor:not-allowed; transform:none !important; }
-
-/* ---------------- CLOUD DIVIDER ---------------- */
-.cloud-divider{ display:block; width:100%; line-height:0; }
-.cloud-divider svg{ width:100%; height:auto; display:block; }
-
-/* ---------------- CARDS / PANELS ---------------- */
-.panel{
-  background:#fff; border:1px solid var(--line); border-radius:var(--radius-md);
-  box-shadow:var(--shadow-card);
-}
-.stat-card{
-  background:#fff; border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:22px 24px; box-shadow:var(--shadow-card);
-}
-.stat-card .label{
-  font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft);
-}
-.stat-card .value{
-  font-family:var(--font-display); font-size:2.1rem; font-weight:700; margin-top:6px; color:var(--court-blue-deep);
-}
-.stat-card .delta{ font-family:var(--font-mono); font-size:0.75rem; margin-top:4px; }
-.delta.up{ color:var(--court-green-deep); }
-.delta.down{ color:#a3413a; }
-
-/* ---------------- FOOTER ---------------- */
-.site-footer{
-  background:var(--court-blue-deep); color:rgba(255,255,255,0.82);
-  padding:56px 0 28px; margin-top:100px;
-}
-.footer-grid{
-  display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:32px;
-}
-.footer-brand{
-  font-family:var(--font-script); font-size:2.1rem; color:var(--sunlight);
-}
-.footer-grid h4{ font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:14px; font-weight:600;}
-.footer-grid a{ display:block; font-size:0.88rem; padding:6px 0; color:rgba(255,255,255,0.85); }
-.footer-grid a:hover{ color:var(--sunlight); }
-.footer-bottom{
-  border-top:1px solid rgba(255,255,255,0.14); margin-top:40px; padding-top:20px;
-  display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:rgba(255,255,255,0.5);
-  font-family:var(--font-mono);
-}
-
-/* ---------------- PAGE HERO (inner pages) ---------------- */
-.page-hero{
-  background:linear-gradient(160deg, var(--court-blue-deep), var(--court-blue) 60%, var(--court-green) 130%);
-  color:#fff; padding:64px 0 46px;
-}
-.page-hero .eyebrow{ color:var(--sunlight-soft); }
-.page-hero .eyebrow::before{ background:var(--sunlight); }
-.page-hero h1{ color:#fff; font-size:clamp(2rem, 4vw, 2.8rem); margin-top:10px; }
-.page-hero p{ color:rgba(255,255,255,0.82); max-width:620px; margin-top:14px; font-size:1.02rem; line-height:1.6; }
-
-.section{ padding:64px 0; }
-.section-head{ margin-bottom:34px; max-width:640px; }
-.section-head h2{ font-size:clamp(1.5rem,3vw,2.1rem); margin-top:10px; }
-.section-head p{ color:var(--ink-soft); margin-top:12px; line-height:1.6; }
-
-/* ---------------- FORM ELEMENTS ---------------- */
-.field{ margin-bottom:18px; }
-.field label{
-  display:block; font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.08em;
-  text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px;
-}
-.field input, .field select, .field textarea{
-  width:100%; padding:13px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
-  font-family:var(--font-body); font-size:0.95rem; background:#fff; color:var(--ink);
-  transition:border-color .15s ease, box-shadow .15s ease;
-}
-.field input:focus, .field select:focus, .field textarea:focus{
-  border-color:var(--court-blue); box-shadow:0 0 0 4px rgba(46,95,163,0.12); outline:none;
-}
-.field-error{ font-size:0.78rem; color:#b1453d; margin-top:6px; display:none; font-family:var(--font-mono); }
-.field.invalid input{ border-color:#b1453d; }
-.field.invalid .field-error{ display:block; }
-.password-wrap{ position:relative; }
-.password-toggle{
-  position:absolute; right:12px; top:50%; transform:translateY(-50%);
-  background:none; border:none; font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-soft);
-  letter-spacing:0.05em; text-transform:uppercase;
-}
-.password-toggle:hover{ color:var(--court-blue); }
-.strength-meter{ height:4px; border-radius:4px; background:var(--line); margin-top:8px; overflow:hidden; }
-.strength-meter span{ display:block; height:100%; width:0%; background:#b1453d; transition:width .2s ease, background .2s ease; }
-
-.method-switch{
-  display:flex; background:var(--cloud); border-radius:999px; padding:4px; margin-bottom:22px;
-}
-.method-switch button{
-  flex:1; border:none; background:none; padding:10px; border-radius:999px; font-size:0.85rem; font-weight:600; color:var(--ink-soft);
-  transition:background .18s ease, color .18s ease;
-}
-.method-switch button.active{ background:#fff; color:var(--court-blue-deep); box-shadow:var(--shadow-card); }
-
-.checkbox-row{ display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--ink-soft); }
-
-/* ---------------- SKELETON / MOTION FIGURE ---------------- */
-.motion-figure line, .motion-figure circle{
-  stroke:var(--sunlight); stroke-width:2.4; fill:none; stroke-linecap:round;
-}
-.motion-figure circle{ fill:var(--sunlight); stroke:none; }
-.motion-trail{ stroke:rgba(216,232,91,0.55); stroke-width:2; fill:none; stroke-dasharray:6 8; }
-
-/* ---------------- UTILS ---------------- */
-.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:28px; }
-.grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
-.grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
-.tag{
-  font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
-  padding:5px 10px; border-radius:999px; background:var(--cloud); color:var(--ink-soft); display:inline-block;
-}
-.tag.blue{ background:rgba(46,95,163,0.12); color:var(--court-blue); }
-.tag.green{ background:rgba(60,134,84,0.12); color:var(--court-green-deep); }
-.tag.sun{ background:rgba(216,232,91,0.28); color:#6b6f1a; }
-.divider-line{ height:1px; background:var(--line); border:none; margin:0; }
-
-.auth-shell{
-  min-height:calc(100vh - 72px);
-  display:grid; grid-template-columns:1fr 1fr;
-}
-.auth-visual{
-  background:linear-gradient(165deg, var(--sky-top), var(--court-blue) 55%, var(--court-green) 130%);
-  position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:48px;
-}
-.auth-visual .quote{ color:#fff; position:relative; z-index:2; }
-.auth-visual .quote .script{ font-family:var(--font-script); font-size:2.4rem; color:var(--sunlight-soft); display:block; }
-.auth-form-side{ display:flex; align-items:center; justify-content:center; padding:48px 32px; }
-.auth-card{ width:100%; max-width:420px; }
-
-/* ---------------- RESPONSIVE ---------------- */
-@media (max-width: 980px){
-  .grid-2{ grid-template-columns:1fr; }
-  .grid-3{ grid-template-columns:1fr 1fr; }
-  .grid-4{ grid-template-columns:1fr 1fr; }
-  .footer-grid{ grid-template-columns:1fr 1fr; }
-  .auth-shell{ grid-template-columns:1fr; }
-  .auth-visual{ display:none; }
-}
-@media (max-width: 760px){
-  .nav-links{
-    position:absolute; top:100%; left:0; right:0; background:var(--chalk); border-bottom:1px solid var(--line);
-    flex-direction:column; align-items:stretch; padding:10px 20px 18px; display:none; gap:2px;
+  .playback-layout {
+    display: grid;
+    grid-template-columns: 1.6fr 0.9fr;
+    gap: 24px;
+    align-items: start;
   }
-  .nav-links.open{ display:flex; }
-  .nav-toggle{ display:flex; }
-  .nav-cta .btn-ghost{ display:none; }
-  .grid-3{ grid-template-columns:1fr; }
-  .grid-4{ grid-template-columns:1fr 1fr; }
-  .wrap{ padding:0 20px; }
-}
-
-</style>
-<style>
-  .player-shell{
-    background:var(--ink); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-soft);
+  .player-shell {
+    background: #060a16;
+    border: 1px solid rgba(0, 220, 255, 0.3);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 220, 255, 0.14);
   }
-  .player-stage{
-    position:relative; aspect-ratio:16/9; background:linear-gradient(135deg, var(--court-blue), var(--court-blue-deep));
-    overflow:hidden;
+  .player-stage {
+    position: relative;
+    aspect-ratio: 16/9;
+    background: #081226;
+    overflow: hidden;
+    cursor: crosshair;
   }
-  .court-lines{ position:absolute; inset:8% 6%; border:2px solid rgba(255,255,255,0.4); border-radius:4px; }
-  .court-lines::before{ content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(255,255,255,0.4); }
-  .court-lines::after{ content:""; position:absolute; top:0; bottom:0; left:50%; width:2px; background:rgba(255,255,255,0.4); }
-  .bbox{
-    position:absolute; border:2px solid var(--sunlight); border-radius:6px;
-    box-shadow:0 0 0 3px rgba(216,232,91,0.15);
+  .player-stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    display: none;
   }
-  .bbox .bbox-label{
-    position:absolute; top:-22px; left:0; background:var(--sunlight); color:var(--court-blue-deep);
-    font-family:var(--font-mono); font-size:0.62rem; padding:2px 6px; border-radius:4px; font-weight:700; white-space:nowrap;
+  .player-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
-  .bbox.p1{ top:26%; left:20%; width:11%; height:24%; }
-  .bbox.p2{ top:56%; left:64%; width:11%; height:24%; }
-  .ball-marker{
-    position:absolute; width:10px; height:10px; border-radius:50%; background:#fff;
-    box-shadow:0 0 14px 3px rgba(255,255,255,0.9); top:44%; left:48%;
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(8, 12, 26, 0.96);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    flex-wrap: wrap;
   }
-  .trajectory{ position:absolute; inset:0; }
-  .layer-toggle-off .bbox, .layer-toggle-off .court-lines, .layer-toggle-off .trajectory, .layer-toggle-off .ball-marker{ display:none; }
-
-  .controls-bar{
-    display:flex; align-items:center; gap:14px; padding:14px 20px; background:#0e1524; color:#fff;
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.86rem;
+    font-family: var(--font-mono);
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .controls-bar button{ background:none; border:none; color:#fff; font-size:1.1rem; }
-  .scrub-track{ flex:1; height:5px; border-radius:5px; background:rgba(255,255,255,0.2); position:relative; cursor:pointer; }
-  .scrub-fill{ position:absolute; left:0; top:0; bottom:0; width:38%; background:var(--sunlight); border-radius:5px; }
-  .time-label{ font-family:var(--font-mono); font-size:0.75rem; color:rgba(255,255,255,0.7); }
-  .speed-select{ background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:6px 10px; font-size:0.78rem; font-family:var(--font-mono); }
-
-  .layer-panel{ padding:22px; border-radius:var(--radius-md); background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-card); }
-  .layer-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); }
-  .layer-row:last-child{ border-bottom:none; }
-  .layer-row .name{ font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:10px; }
-  .switch{ position:relative; width:42px; height:24px; }
-  .switch input{ opacity:0; width:0; height:0; }
-  .slider-toggle{ position:absolute; inset:0; background:var(--line); border-radius:999px; cursor:pointer; transition:.2s; }
-  .slider-toggle::before{ content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
-  input:checked + .slider-toggle{ background:var(--court-blue); }
-  input:checked + .slider-toggle::before{ transform:translateX(18px); }
-
-  .rally-log{ padding:22px; border-radius:var(--radius-md); background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-card); margin-top:20px; }
-  .rally-item{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:0.86rem; }
-  .rally-item:last-child{ border-bottom:none; }
-  .rally-item .t{ font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-soft); width:44px; flex-shrink:0; }
+  .ctrl-btn:hover { background: rgba(0,220,255,0.18); border-color: var(--cyan); }
+  .scrub-wrap { flex: 1; min-width: 140px; display: flex; align-items: center; gap: 10px; }
+  .scrub-range {
+    flex: 1;
+    accent-color: var(--lime);
+    cursor: pointer;
+    height: 5px;
+  }
+  .time-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .layer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .layer-row:last-child { border-bottom: none; }
+  .rally-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-size: 0.84rem;
+    margin-bottom: 4px;
+  }
+  .rally-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(0,220,255,0.25); }
+  .rally-item.active {
+    background: rgba(0,220,255,0.12);
+    border-color: rgba(0,220,255,0.45);
+    color: #fff;
+  }
+  .rally-item .t {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--lime);
+    width: 42px;
+    flex-shrink: 0;
+  }
+  .calib-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(0,220,255,0.07);
+    border: 1px solid rgba(0,220,255,0.26);
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: #fff;
+  }
+  @media (max-width: 1020px) {
+    .playback-layout { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body data-page="playback">
@@ -372,229 +144,634 @@ p{ margin:0; }
 <nav class="site-nav" id="ace-nav"></nav>
 
 <header class="page-hero">
-  <div class="wrap">
-    <span class="eyebrow">Step 2 of 3</span>
-    <h1>Match playback</h1>
-    <p>Watch your rally with the tracking layer overlaid — bounding boxes, ball trajectory, and court geometry rendered directly on the footage.</p>
+  <div class="wrap hero-row">
+    <div>
+      <span class="eyebrow">Step 2 · TrackPB HUD &amp; Court Homography</span>
+      <h1>TrackPB Live Playback</h1>
+      <p>Browser port of the OpenCV TrackPB pipeline: click 4 court corners to calibrate homography, project P1/P2 onto the green mini-court, and inspect live speed &amp; distance telemetry.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <label class="btn btn-lime btn-sm" style="cursor:pointer;">
+        🎬 Load Local Video
+        <input type="file" id="local-video-input" accept="video/*,.mp4,.mov,.avi,.webm" style="display:none;">
+      </label>
+      <button class="btn btn-ghost btn-sm" id="reset-calib-btn" type="button">↺ Reset Calibration (R)</button>
+    </div>
   </div>
 </header>
 
-<section class="section">
-  <div class="wrap grid-2" style="align-items:flex-start; grid-template-columns:1.5fr 1fr;">
-
-    <div>
-      <div class="player-shell">
-        <div class="player-stage" id="player-stage">
-          <div class="court-lines"></div>
-          <svg class="trajectory" viewBox="0 0 100 56" preserveAspectRatio="none">
-            <path d="M28 18 Q 46 8 54 24 Q 62 40 76 34" stroke="var(--sunlight)" stroke-width="0.5" fill="none" stroke-dasharray="1.4 1.6"/>
-          </svg>
-          <div class="ball-marker"></div>
-          <div class="bbox p1"><span class="bbox-label">Player 1 · 98%</span></div>
-          <div class="bbox p2"><span class="bbox-label">Player 2 · 96%</span></div>
-        </div>
-        <div class="controls-bar">
-          <button id="play-btn">▶</button>
-          <span class="time-label">00:14</span>
-          <div class="scrub-track"><div class="scrub-fill"></div></div>
-          <span class="time-label">00:37</span>
-          <select class="speed-select">
-            <option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option>
-          </select>
-          <button id="fullscreen-btn" title="Fullscreen">⛶</button>
-        </div>
+<section class="section" style="padding-top:36px;">
+  <div class="wrap">
+    <div class="calib-bar">
+      <div>
+        <strong style="color:var(--cyan);">Calibration Mode:</strong>
+        <span id="calib-status-text">COURT CALIBRATED (4/4)</span> ·
+        Click corners clockwise: <code>1 (TL) → 2 (TR) → 3 (BR) → 4 (BL)</code>
       </div>
-
-      <div class="rally-log">
-        <h4 style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">This rally</h4>
-        <div class="rally-item"><span class="t">0:00</span> Serve — deep to backhand</div>
-        <div class="rally-item"><span class="t">0:03</span> Return — cross-court drive</div>
-        <div class="rally-item"><span class="t">0:07</span> Third-shot drop — lands in kitchen</div>
-        <div class="rally-item"><span class="t">0:11</span> Dink exchange ×4</div>
-        <div class="rally-item"><span class="t">0:19</span> Volley — put-away winner, Player 1</div>
+      <div>
+        Shortcuts: <span class="kbd">Space</span> Play/Pause · <span class="kbd">←</span>/<span class="kbd">→</span> Step · <span class="kbd">R</span> Reset Court
       </div>
     </div>
 
-    <aside>
-      <div class="layer-panel">
-        <h4 style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;">AI overlay layers</h4>
-        <div class="layer-row">
-          <span class="name">📦 Bounding boxes</span>
-          <label class="switch"><input type="checkbox" checked class="layer-toggle" data-target="bbox"><span class="slider-toggle"></span></label>
+    <div class="playback-layout">
+      <div>
+        <div class="player-shell" id="player-shell">
+          <div class="player-stage" id="player-stage">
+            <video id="real-video" muted playsinline loop></video>
+            <canvas id="hud-canvas" width="960" height="540"></canvas>
+          </div>
+          <div class="controls-bar">
+            <button class="ctrl-btn" id="play-btn" type="button" title="Play/Pause (Space)">⏸</button>
+            <button class="ctrl-btn" id="prev-frame-btn" type="button" title="Previous frame (Left arrow)">⟨</button>
+            <button class="ctrl-btn" id="next-frame-btn" type="button" title="Next frame (Right arrow)">⟩</button>
+            <div class="scrub-wrap">
+              <span class="time-lbl" id="cur-time">00:00</span>
+              <input type="range" class="scrub-range" id="scrubber" min="0" max="1000" value="0">
+              <span class="time-lbl" id="dur-time">00:32</span>
+            </div>
+            <select class="ace-select-pill" id="speed-select" aria-label="Playback speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button class="ctrl-btn" id="fullscreen-btn" type="button" title="Fullscreen">⛶</button>
+          </div>
         </div>
-        <div class="layer-row">
-          <span class="name">📈 Ball trajectory</span>
-          <label class="switch"><input type="checkbox" checked class="layer-toggle" data-target="trajectory"><span class="slider-toggle"></span></label>
-        </div>
-        <div class="layer-row">
-          <span class="name">🏟️ Court lines</span>
-          <label class="switch"><input type="checkbox" checked class="layer-toggle" data-target="court"><span class="slider-toggle"></span></label>
-        </div>
-        <div class="layer-row">
-          <span class="name">⚪ Ball marker</span>
-          <label class="switch"><input type="checkbox" checked class="layer-toggle" data-target="ball"><span class="slider-toggle"></span></label>
+
+        <div class="panel" style="margin-top:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="font-size:1.05rem;color:#fff;font-family:var(--font-body);">Interactive Rally Timeline</h3>
+              <p style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Click any classified stroke to jump straight to that timestamp.</p>
+            </div>
+            <select class="ace-select-pill" id="match-picker"></select>
+          </div>
+          <div id="timeline-list"></div>
         </div>
       </div>
 
-      <div class="layer-panel" style="margin-top:20px;">
-        <h4 style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:12px;">Detected this frame</h4>
-        <div class="tag blue" style="margin:3px;">Stroke: Volley</div>
-        <div class="tag green" style="margin:3px;">Contact confidence 96%</div>
-        <div class="tag sun" style="margin:3px;">Ball speed 41 km/h</div>
-      </div>
-    </aside>
+      <aside style="display:flex;flex-direction:column;gap:18px;">
+        <div class="panel">
+          <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;">TrackPB Overlay Layers</h4>
+          <div class="layer-row"><span>📦 Player Bounding Boxes (P1/P2)</span><label class="switch"><input type="checkbox" checked id="t-bbox"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>🦴 MediaPipe Pose Skeleton</span><label class="switch"><input type="checkbox" checked id="t-pose"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>⚪ Ball Marker ("BALL")</span><label class="switch"><input type="checkbox" checked id="t-ball"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>📈 Kalman Ball Trajectory</span><label class="switch"><input type="checkbox" checked id="t-trail"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>📐 4-Corner Court Polygon</span><label class="switch"><input type="checkbox" checked id="t-court"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>🗺️ Top-Right Mini-Court</span><label class="switch"><input type="checkbox" checked id="t-minicourt"><span class="slider-toggle"></span></label></div>
+          <div class="layer-row"><span>📊 Bottom-Right Analytics HUD</span><label class="switch"><input type="checkbox" checked id="t-analytics"><span class="slider-toggle"></span></label></div>
+        </div>
+
+        <div class="panel">
+          <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;">Detected This Frame</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <span class="tag cyan" id="chip-stroke">Stroke: Volley</span>
+            <span class="tag green" id="chip-conf">Confidence: 96%</span>
+            <span class="tag lime" id="chip-speed">Ball: 41 km/h</span>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);line-height:1.7;">
+            Mode: <span id="video-mode-label" style="color:#fff;">Synthetic Rally Canvas</span><br>
+            Court JSON: <span id="points-json" style="color:var(--cyan);">[[240,126], ...]</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--violet-soft);margin-bottom:10px;">Quick Actions</h4>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="export-calib-btn" type="button">⬇ Download court_points.json</button>
+            <a href="dashboard.html" class="btn btn-primary btn-sm">📊 Open Match Dashboard</a>
+            <a href="report.html" class="btn btn-ghost btn-sm">📄 Generate PDF Report</a>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 </section>
 
 <footer class="site-footer" id="ace-footer"></footer>
 
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
 <script>
-/* ============================================================
-   ACE — shared site behaviour
-   - injects nav + footer on every page (single source of truth)
-   - lightweight mock-auth using localStorage (front-end only demo)
-   - mobile nav toggle
-   ============================================================ */
+(function () {
+  const CW = 960, CH = 540;
+  const MINI_W = 300, MINI_H = 500, MINI_MARGIN = 20;
+  const DEFAULT_CORNERS = [[220, 128], [740, 128], [860, 488], [100, 488]];
+  const MINI_DST = [
+    [MINI_MARGIN, MINI_MARGIN],
+    [MINI_W - MINI_MARGIN, MINI_MARGIN],
+    [MINI_W - MINI_MARGIN, MINI_H - MINI_MARGIN],
+    [MINI_MARGIN, MINI_H - MINI_MARGIN]
+  ];
 
-const ACE_NAV_LINKS = [
-  { href: "index.html",     label: "🏠 Home" },
-  { href: "upload.html",    label: "📂 Upload" },
-  { href: "playback.html",  label: "📹 Playback" },
-  { href: "dashboard.html", label: "📊 Dashboard" },
-  { href: "player.html",    label: "🎯 Players" },
-  { href: "insights.html",  label: "🤖 Insights" },
-  { href: "report.html",    label: "📄 Report" },
-];
+  const canvas = document.getElementById("hud-canvas");
+  const ctx = canvas.getContext("2d");
+  const video = document.getElementById("real-video");
+  const stage = document.getElementById("player-stage");
+  const scrubber = document.getElementById("scrubber");
+  const playBtn = document.getElementById("play-btn");
+  const speedSel = document.getElementById("speed-select");
+  const matchPicker = document.getElementById("match-picker");
+  const timelineList = document.getElementById("timeline-list");
+  const calibText = document.getElementById("calib-status-text");
+  const pointsJsonEl = document.getElementById("points-json");
 
-function aceCurrentUser(){
-  try{ return JSON.parse(localStorage.getItem("ace_current_user") || "null"); }
-  catch(e){ return null; }
-}
+  let matches = AceData.loadMatches();
+  let activeMatch = AceData.getActiveMatch();
+  let usingRealVideo = false;
+  let playing = true;
+  let simTime = 0; // seconds (0..32)
+  const SIM_DURATION = 32;
+  let frameNumber = 0;
+  let lastTs = performance.now();
 
-function aceRenderNav(){
-  const mount = document.getElementById("ace-nav");
-  if(!mount) return;
-  const here = (document.body.getAttribute("data-page") || "");
-  const user = aceCurrentUser();
+  let distPx = { 1: 0, 2: 0 };
+  let speedPxS = { 1: 0, 2: 0 };
+  let prevFoot = {};
+  const ballTrail = [];
 
-  const links = ACE_NAV_LINKS.map(l => {
-    const active = l.href.replace(".html","") === here ? " active" : "";
-    return `<a href="${l.href}" class="${active.trim()}">${l.label}</a>`;
-  }).join("");
-
-  const ctaHtml = user
-    ? `<span class="nav-user" style="display:inline-flex"><span>👋 ${user.name.split(" ")[0]}</span></span>
-       <button class="btn btn-ghost btn-sm" id="ace-logout-btn">Sign out</button>`
-    : `<a href="signin.html" class="btn btn-ghost btn-sm">Sign in</a>
-       <a href="signup.html" class="btn btn-primary btn-sm">Get started</a>`;
-
-  mount.innerHTML = `
-    <div class="nav-inner">
-      <a href="index.html" class="brand">Ace</a>
-      <button class="nav-toggle" id="ace-nav-toggle" aria-label="Toggle navigation">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="nav-links" id="ace-nav-links">${links}</div>
-      <div class="nav-cta">${ctaHtml}</div>
-    </div>
-  `;
-
-  document.getElementById("ace-nav-toggle").addEventListener("click", () => {
-    document.getElementById("ace-nav-links").classList.toggle("open");
-  });
-
-  const logoutBtn = document.getElementById("ace-logout-btn");
-  if(logoutBtn){
-    logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("ace_current_user");
-      window.location.href = "index.html";
-    });
+  // Load saved court calibration points from localStorage (like court_points.json)
+  let courtPoints = [];
+  function loadCourtPoints() {
+    try {
+      const raw = localStorage.getItem(AceData.COURT_POINTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length <= 4) {
+          courtPoints = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    courtPoints = DEFAULT_CORNERS.map(p => p.slice());
+    saveCourtPoints();
   }
-}
-
-function aceRenderFooter(){
-  const mount = document.getElementById("ace-footer");
-  if(!mount) return;
-  mount.innerHTML = `
-    <div class="wrap footer-grid">
-      <div>
-        <div class="footer-brand">Ace</div>
-        <p style="margin-top:14px; font-size:0.88rem; line-height:1.7; color:rgba(255,255,255,0.65); max-width:280px;">
-          Computer vision, biomechanics and physics-based motion modeling for pickleball —
-          built as a research-grade coaching engine.
-        </p>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <a href="upload.html">Upload Analysis</a>
-        <a href="playback.html">Match Playback</a>
-        <a href="dashboard.html">Analytics Dashboard</a>
-        <a href="insights.html">AI Insights</a>
-      </div>
-      <div>
-        <h4>Account</h4>
-        <a href="player.html">Player Performance</a>
-        <a href="report.html">Reports</a>
-        <a href="signin.html">Sign in</a>
-        <a href="signup.html">Create account</a>
-      </div>
-      <div>
-        <h4>Research</h4>
-        <a href="#">Pose Estimation Model</a>
-        <a href="#">Stroke Classifier</a>
-        <a href="#">Physics Engine</a>
-        <a href="#">Publications</a>
-      </div>
-    </div>
-    <div class="wrap footer-bottom">
-      <span>© 2026 Ace Pickleball Intelligence — student research build</span>
-      <span>Built with computer vision + deep learning</span>
-    </div>
-  `;
-}
-
-function aceGuardPage(){
-  // pages that require a signed-in session for the "real product" feel
-  const guarded = ["dashboard","player","upload","playback","insights","report"];
-  const page = document.body.getAttribute("data-page");
-  if(guarded.includes(page) && !aceCurrentUser()){
-    const banner = document.createElement("div");
-    banner.style.cssText = "background:#fff4d6;border-bottom:1px solid #eadfa9;color:#6b5a1a;font-family:var(--font-mono);font-size:0.8rem;text-align:center;padding:10px 16px;";
-    banner.innerHTML = `You're viewing a demo session. <a href="signin.html" style="color:#2E5FA3;font-weight:700;">Sign in</a> to save real matches to your account.`;
-    document.body.insertBefore(banner, document.body.firstChild);
+  function saveCourtPoints() {
+    localStorage.setItem(AceData.COURT_POINTS_KEY, JSON.stringify(courtPoints));
+    updateCalibUI();
   }
-}
+  function updateCalibUI() {
+    if (courtPoints.length === 4) {
+      calibText.textContent = "COURT CALIBRATED (4/4)";
+      calibText.style.color = "#86efac";
+    } else {
+      calibText.textContent = `Select court corners: ${courtPoints.length}/4`;
+      calibText.style.color = "#d8e85b";
+    }
+    pointsJsonEl.textContent = JSON.stringify(courtPoints);
+  }
+  loadCourtPoints();
+  updateCalibUI();
 
-document.addEventListener("DOMContentLoaded", () => {
-  aceRenderNav();
-  aceRenderFooter();
-  aceGuardPage();
-});
-
-</script>
-<script>
-  const playBtn = document.getElementById('play-btn');
-  let playing = false;
-  playBtn.addEventListener('click', () => {
-    playing = !playing;
-    playBtn.textContent = playing ? '⏸' : '▶';
-  });
-
-  document.getElementById('fullscreen-btn').addEventListener('click', () => {
-    const stage = document.getElementById('player-stage');
-    if(stage.requestFullscreen) stage.requestFullscreen();
-  });
-
-  document.querySelectorAll('.layer-toggle').forEach(toggle => {
-    toggle.addEventListener('change', () => {
-      const target = toggle.dataset.target;
-      const stage = document.getElementById('player-stage');
-      const map = { bbox: '.bbox', trajectory: '.trajectory', court: '.court-lines', ball: '.ball-marker' };
-      stage.querySelectorAll(map[target]).forEach(el => {
-        el.style.display = toggle.checked ? '' : 'none';
+  // Populate match dropdown & rally timeline
+  function populateMatches() {
+    matches = AceData.loadMatches();
+    matchPicker.innerHTML = matches.map(m =>
+      `<option value="${m.id}" ${m.id === activeMatch.id ? "selected" : ""}>${m.shortLabel}</option>`
+    ).join("");
+    renderTimeline();
+  }
+  function renderTimeline() {
+    const tl = activeMatch.timeline || [];
+    timelineList.innerHTML = tl.map((item, idx) =>
+      `<div class="rally-item" data-sec="${item.sec}" data-idx="${idx}">
+        <span class="t">${item.time}</span>
+        <span class="tag cyan" style="min-width:96px;justify-content:center;">${item.shot}</span>
+        <span style="flex:1;color:var(--text-muted);">${item.detail}</span>
+        <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--lime);">${item.player} · ${item.speed} km/h</span>
+      </div>`
+    ).join("");
+    timelineList.querySelectorAll(".rally-item").forEach(el => {
+      el.addEventListener("click", () => {
+        const sec = parseFloat(el.dataset.sec || "0");
+        if (usingRealVideo && video.duration) video.currentTime = Math.min(video.duration, sec);
+        else simTime = sec % SIM_DURATION;
+        aceToast("Jumped to " + el.querySelector(".t").textContent);
       });
     });
+  }
+  populateMatches();
+
+  matchPicker.addEventListener("change", () => {
+    AceData.setActiveMatch(matchPicker.value);
+    activeMatch = AceData.getMatchById(matchPicker.value);
+    renderTimeline();
   });
+
+  // 4-Corner Calibration Mouse Click Handler (mirrors select_court_point)
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * CW);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * CH);
+    if (courtPoints.length < 4) {
+      courtPoints.push([x, y]);
+      if (courtPoints.length === 4) {
+        saveCourtPoints();
+        aceToast("Court calibration complete! Homography saved.");
+      } else {
+        updateCalibUI();
+        aceToast(`Corner ${courtPoints.length}/4 set (${x}, ${y})`);
+      }
+    } else {
+      aceToast("Press R or Reset Calibration to pick new corners.");
+    }
+  });
+
+  function resetCalibration() {
+    courtPoints = [];
+    localStorage.removeItem(AceData.COURT_POINTS_KEY);
+    updateCalibUI();
+    aceToast("Calibration cleared. Click 4 court corners (TL → TR → BR → BL).");
+  }
+  document.getElementById("reset-calib-btn").addEventListener("click", resetCalibration);
+
+  document.getElementById("export-calib-btn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(courtPoints, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "court_points.json";
+    a.click();
+    aceToast("Downloaded court_points.json");
+  });
+
+  // Load real local video
+  document.getElementById("local-video-input").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    video.src = URL.createObjectURL(file);
+    video.style.display = "block";
+    usingRealVideo = true;
+    playing = true;
+    video.play().catch(() => {});
+    playBtn.textContent = "⏸";
+    document.getElementById("video-mode-label").textContent = file.name;
+    aceToast("Video loaded — click 4 corners to align TrackPB court!");
+  });
+
+  // Controls
+  function togglePlay() {
+    playing = !playing;
+    if (usingRealVideo) {
+      if (playing) video.play().catch(() => {});
+      else video.pause();
+    }
+    playBtn.textContent = playing ? "⏸" : "▶";
+  }
+  playBtn.addEventListener("click", togglePlay);
+
+  speedSel.addEventListener("change", () => {
+    if (usingRealVideo) video.playbackRate = parseFloat(speedSel.value);
+  });
+
+  document.getElementById("prev-frame-btn").addEventListener("click", () => stepTime(-1 / 30 * 5));
+  document.getElementById("next-frame-btn").addEventListener("click", () => stepTime(1 / 30 * 5));
+
+  function stepTime(dt) {
+    if (usingRealVideo && video.duration) video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + dt));
+    else simTime = (simTime + dt + SIM_DURATION) % SIM_DURATION;
+  }
+
+  scrubber.addEventListener("input", () => {
+    const frac = parseFloat(scrubber.value) / 1000;
+    if (usingRealVideo && video.duration) video.currentTime = frac * video.duration;
+    else simTime = frac * SIM_DURATION;
+  });
+
+  document.getElementById("fullscreen-btn").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.getElementById("player-shell").requestFullscreen?.();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+    else if (e.key === "r" || e.key === "R") resetCalibration();
+    else if (e.code === "ArrowRight") stepTime(0.5);
+    else if (e.code === "ArrowLeft") stepTime(-0.5);
+  });
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function layerOn(id) { return document.getElementById(id).checked; }
+
+  // Draw MediaPipe-like skeleton inside player bbox
+  function drawPoseSkeleton(x1, y1, x2, y2, swingPhase) {
+    const cx = (x1 + x2) / 2;
+    const w = x2 - x1, h = y2 - y1;
+    const head = [cx, y1 + h * 0.14];
+    const neck = [cx, y1 + h * 0.25];
+    const hip = [cx, y1 + h * 0.56];
+    const lSh = [cx - w * 0.22, y1 + h * 0.27];
+    const rSh = [cx + w * 0.22, y1 + h * 0.27];
+    const lWr = [cx - w * 0.42, y1 + h * (0.44 + Math.sin(swingPhase) * 0.08)];
+    const rWr = [cx + w * (0.48 + Math.cos(swingPhase) * 0.12), y1 + h * (0.34 - Math.sin(swingPhase) * 0.15)];
+    const lAnk = [cx - w * 0.2, y2 - 4];
+    const rAnk = [cx + w * 0.2, y2 - 4];
+
+    ctx.strokeStyle = "rgba(216, 232, 91, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    [
+      [head, neck], [neck, hip], [lSh, rSh],
+      [lSh, lWr], [rSh, rWr],
+      [hip, lAnk], [hip, rAnk]
+    ].forEach(([a, b]) => { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); });
+    ctx.stroke();
+
+    ctx.fillStyle = "#d8e85b";
+    [head, neck, hip, lSh, rSh, lWr, rWr, lAnk, rAnk].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // Exact TrackPB draw_player() equivalent
+  function drawPlayer(x1, y1, x2, y2, trackId, phase) {
+    if (layerOn("t-pose")) drawPoseSkeleton(x1, y1, x2, y2, phase);
+    if (!layerOn("t-bbox")) return;
+    ctx.strokeStyle = "#00dcff";
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+    const label = "P" + trackId;
+    ctx.font = '700 13px "Space Mono", monospace';
+    const tw = ctx.measureText(label).width;
+    const ly = Math.max(0, y1 - 22);
+    ctx.fillStyle = "#00dcff";
+    ctx.fillRect(x1, ly, tw + 12, 22);
+    ctx.fillStyle = "#0a0f1c";
+    ctx.fillText(label, x1 + 6, ly + 15);
+  }
+
+  // Exact TrackPB create_mini_court() + draw_mini_court_positions() equivalent
+  function drawMiniCourt(playerPositions, ballPos) {
+    const H = courtPoints.length === 4 ? AceData.computeHomography(courtPoints, MINI_DST) : null;
+    const dw = 152, dh = 252;
+    const x1 = CW - dw - 18, y1 = 18;
+
+    // Dark transparent border
+    ctx.fillStyle = "rgba(12, 18, 30, 0.58)";
+    ctx.fillRect(x1 - 7, y1 - 7, dw + 14, dh + 14);
+    ctx.strokeStyle = "rgba(0, 220, 255, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x1 - 7, y1 - 7, dw + 14, dh + 14);
+
+    // Offscreen mini-court scale
+    const sx = dw / MINI_W, sy = dh / MINI_H;
+    ctx.fillStyle = "rgb(45, 65, 45)";
+    ctx.fillRect(x1, y1, dw, dh);
+
+    const left = x1 + MINI_MARGIN * sx;
+    const right = x1 + (MINI_W - MINI_MARGIN) * sx;
+    const top = y1 + MINI_MARGIN * sy;
+    const bottom = y1 + (MINI_H - MINI_MARGIN) * sy;
+    const midY = y1 + (MINI_H / 2) * sy;
+    const kOff = 50 * sy;
+    const midX = x1 + (MINI_W / 2) * sx;
+
+    // Outer boundary
+    ctx.strokeStyle = "rgb(220, 220, 220)";
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(left, top, right - left, bottom - top);
+    // Kitchen lines
+    ctx.beginPath();
+    ctx.moveTo(left, midY - kOff); ctx.lineTo(right, midY - kOff);
+    ctx.moveTo(left, midY + kOff); ctx.lineTo(right, midY + kOff);
+    // Center service lines
+    ctx.moveTo(midX, top); ctx.lineTo(midX, midY - kOff);
+    ctx.moveTo(midX, midY + kOff); ctx.lineTo(midX, bottom);
+    ctx.stroke();
+    // Net line (yellow)
+    ctx.strokeStyle = "#d8e85b";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(left, midY); ctx.lineTo(right, midY);
+    ctx.stroke();
+
+    // Projected players using real homography
+    if (H) {
+      Object.entries(playerPositions).forEach(([id, pt]) => {
+        const proj = AceData.projectPoint(pt, H);
+        if (!proj) return;
+        const px = Math.max(0, Math.min(MINI_W - 1, proj[0]));
+        const py = Math.max(0, Math.min(MINI_H - 1, proj[1]));
+        const dx = x1 + px * sx;
+        const dy = y1 + py * sy;
+        ctx.fillStyle = "#00dcff";
+        ctx.beginPath(); ctx.arc(dx, dy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = '700 9px "Space Mono", monospace';
+        ctx.fillText("P" + id, dx + 7, dy + 3);
+      });
+      if (ballPos) {
+        const bp = AceData.projectPoint(ballPos, H);
+        if (bp) {
+          const dx = x1 + Math.max(0, Math.min(MINI_W - 1, bp[0])) * sx;
+          const dy = y1 + Math.max(0, Math.min(MINI_H - 1, bp[1])) * sy;
+          ctx.fillStyle = "#d8e85b";
+          ctx.beginPath(); ctx.arc(dx, dy, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+  }
+
+  // Exact TrackPB draw_analytics_panel() equivalent
+  function drawAnalyticsPanel() {
+    const pw = 258, ph = 122;
+    const x1 = CW - pw - 18, y1 = CH - ph - 18;
+    ctx.fillStyle = "rgba(12, 18, 30, 0.78)";
+    ctx.fillRect(x1, y1, pw, ph);
+    ctx.strokeStyle = "rgba(0, 220, 255, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x1, y1, pw, ph);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText("MATCH ANALYTICS", x1 + 12, y1 + 22);
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.beginPath(); ctx.moveTo(x1 + 12, y1 + 31); ctx.lineTo(x1 + pw - 12, y1 + 31); ctx.stroke();
+
+    ctx.fillStyle = "rgba(200,210,230,0.65)";
+    ctx.font = '600 9px "Space Mono", monospace';
+    ctx.fillText("ID", x1 + 12, y1 + 49);
+    ctx.fillText("SPEED", x1 + 60, y1 + 49);
+    ctx.fillText("DISTANCE", x1 + 152, y1 + 49);
+
+    let y = y1 + 72;
+    [1, 2].forEach(id => {
+      ctx.fillStyle = id === 1 ? "#00dcff" : "#a78bfa";
+      ctx.font = '700 11px "Space Mono", monospace';
+      ctx.fillText("P" + id, x1 + 12, y);
+      ctx.fillStyle = "#eef2ff";
+      ctx.font = '400 11px "Space Mono", monospace';
+      ctx.fillText(Math.round(speedPxS[id]) + " px/s", x1 + 60, y);
+      ctx.fillText(Math.round(distPx[id]) + " px", x1 + 152, y);
+      y += 24;
+    });
+  }
+
+  function renderFrame(now) {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    const rate = parseFloat(speedSel.value || "1");
+
+    if (playing && !usingRealVideo) {
+      simTime = (simTime + dt * rate) % SIM_DURATION;
+      frameNumber++;
+    } else if (usingRealVideo && playing) {
+      frameNumber = Math.floor((video.currentTime || 0) * 30);
+    }
+
+    const curT = usingRealVideo ? (video.currentTime || 0) : simTime;
+    const durT = (usingRealVideo && video.duration) ? video.duration : SIM_DURATION;
+    scrubber.value = Math.round((curT / durT) * 1000);
+    document.getElementById("cur-time").textContent = fmtTime(curT);
+    document.getElementById("dur-time").textContent = fmtTime(durT);
+
+    ctx.clearRect(0, 0, CW, CH);
+
+    // Background synthetic court when no local video is uploaded
+    if (!usingRealVideo) {
+      const bg = ctx.createLinearGradient(0, 0, 0, CH);
+      bg.addColorStop(0, "#0b1a3d");
+      bg.addColorStop(0.55, "#112847");
+      bg.addColorStop(1, "#0d2b22");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, CW, CH);
+
+      // Painted court inside default perspective
+      const [a, b, c, d] = DEFAULT_CORNERS;
+      const surf = ctx.createLinearGradient(a[0], a[1], c[0], c[1]);
+      surf.addColorStop(0, "#1d4ed8");
+      surf.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = surf;
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
+
+      // Kitchen tint & lines
+      ctx.strokeStyle = "rgba(255,255,255,0.72)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(186, 224); ctx.lineTo(774, 224);
+      ctx.moveTo(148, 344); ctx.lineTo(812, 344);
+      ctx.moveTo(480, 128); ctx.lineTo(480, 224);
+      ctx.moveTo(480, 344); ctx.lineTo(480, 488);
+      ctx.stroke();
+
+      // Net
+      ctx.strokeStyle = "#d8e85b";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(168, 282); ctx.lineTo(792, 282); ctx.stroke();
+    }
+
+    // Court calibration polygon & numbered corner points
+    if (layerOn("t-court")) {
+      if (courtPoints.length === 4) {
+        ctx.strokeStyle = "rgba(216, 232, 91, 0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        courtPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.stroke();
+      }
+      courtPoints.forEach((p, idx) => {
+        ctx.fillStyle = "#d8e85b";
+        ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#d8e85b";
+        ctx.font = '700 12px "Space Mono", monospace';
+        ctx.fillText(String(idx + 1), p[0] + 9, p[1] - 8);
+      });
+    }
+
+    // Simulated Player positions (foot coordinates)
+    const p1Foot = [480 + Math.sin(curT * 1.15) * 195, 422 + Math.cos(curT * 0.78) * 34];
+    const p2Foot = [480 - Math.sin(curT * 0.96) * 155, 210 + Math.sin(curT * 0.65) * 24];
+
+    // Compute live px/s speed and cumulative distance
+    if (dt > 0.001 && playing) {
+      [ [1, p1Foot], [2, p2Foot] ].forEach(([id, pt]) => {
+        if (prevFoot[id]) {
+          const d = Math.hypot(pt[0] - prevFoot[id][0], pt[1] - prevFoot[id][1]);
+          speedPxS[id] = d / dt;
+          distPx[id] += d;
+        }
+        prevFoot[id] = pt.slice();
+      });
+    }
+
+    // Draw P2 (far) then P1 (near)
+    drawPlayer(p2Foot[0] - 28, p2Foot[1] - 86, p2Foot[0] + 28, p2Foot[1], 2, curT * 3);
+    drawPlayer(p1Foot[0] - 36, p1Foot[1] - 118, p1Foot[0] + 36, p1Foot[1], 1, curT * 3.4 + 1);
+
+    // Ball + Kalman smoothed trail
+    const prog = (Math.sin(curT * 1.95) + 1) * 0.5;
+    const bx = p1Foot[0] + (p2Foot[0] - p1Foot[0]) * prog;
+    const by = (p1Foot[1] - 78) + ((p2Foot[1] - 56) - (p1Foot[1] - 78)) * prog - Math.sin(prog * Math.PI) * 95;
+    if (playing) {
+      ballTrail.push([bx, by]);
+      if (ballTrail.length > 26) ballTrail.shift();
+    }
+    if (layerOn("t-trail") && ballTrail.length > 1) {
+      ctx.beginPath();
+      ballTrail.forEach((pt, i) => i === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.55)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    if (layerOn("t-ball")) {
+      ctx.strokeStyle = "#d8e85b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#d8e85b";
+      ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px "Space Mono", monospace';
+      ctx.fillText("BALL", bx + 14, by - 8);
+    }
+
+    // TrackPB Header (top-left)
+    ctx.fillStyle = "rgba(8, 12, 24, 0.46)";
+    ctx.fillRect(16, 16, 260, 88);
+    ctx.fillStyle = "#fff";
+    ctx.font = '700 26px "Poppins", sans-serif';
+    ctx.fillText("TrackPB", 28, 48);
+    ctx.fillStyle = "rgba(220,230,255,0.85)";
+    ctx.font = '400 12px "Space Mono", monospace';
+    ctx.fillText("FRAME " + frameNumber, 28, 70);
+    if (courtPoints.length < 4) {
+      ctx.fillStyle = "#d8e85b";
+      ctx.fillText(`Select court corners: ${courtPoints.length}/4`, 28, 92);
+    } else {
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText("COURT CALIBRATED", 28, 92);
+    }
+
+    // Mini-court & bottom-right analytics
+    if (layerOn("t-minicourt")) drawMiniCourt({ 1: p1Foot, 2: p2Foot }, [bx, by]);
+    if (layerOn("t-analytics")) drawAnalyticsPanel();
+
+    // Update active timeline highlight & telemetry chips
+    const tl = activeMatch.timeline || [];
+    let activeItem = tl[0];
+    let activeIdx = 0;
+    tl.forEach((item, idx) => {
+      if (curT >= item.sec) { activeItem = item; activeIdx = idx; }
+    });
+    if (activeItem) {
+      document.getElementById("chip-stroke").textContent = "Stroke: " + activeItem.shot;
+      document.getElementById("chip-conf").textContent = "Confidence: " + Math.round(activeItem.conf * 100) + "%";
+      document.getElementById("chip-speed").textContent = "Ball: " + AceData.formatSpeed(activeItem.speed);
+    }
+    timelineList.querySelectorAll(".rally-item").forEach((el, idx) => {
+      el.classList.toggle("active", idx === activeIdx);
+    });
+
+    requestAnimationFrame(renderFrame);
+  }
+  requestAnimationFrame(renderFrame);
+})();
 </script>
 </body>
 </html>

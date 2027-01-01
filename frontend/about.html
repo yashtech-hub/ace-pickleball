@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About &amp; 30-Day Architecture — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+</head>
+<body data-page="about">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Project Overview &amp; Roadmap</span>
+    <h1>About Ace × TrackPB</h1>
+    <p>An AI-powered pickleball gameplay tracking and coaching system designed as a focused 30-day computer-vision &amp; full-stack engineering build.</p>
+  </div>
+</header>
+
+<section class="section" style="padding-top:42px;">
+  <div class="wrap">
+    <div class="grid-2" style="margin-bottom:44px;">
+      <div class="panel tilt-card">
+        <span class="tag cyan">Problem Statement</span>
+        <h3 style="color:#fff;margin-top:12px;font-size:1.3rem;">Affordable, objective coaching from phone video</h3>
+        <p style="color:var(--text-muted);line-height:1.75;margin-top:10px;font-size:0.9rem;">
+          Most amateur and club pickleball players lack access to multi-camera hawk-eye systems or full-time video coaches.
+          Ace turns a single elevated video clip into tracked player positions, ball trajectories, stroke counts, heatmaps,
+          and actionable, explainable coaching drills.
+        </p>
+      </div>
+      <div class="panel tilt-card">
+        <span class="tag violet">AI Strategy</span>
+        <h3 style="color:#fff;margin-top:12px;font-size:1.3rem;">Pragmatic pretrained + custom fine-tuning</h3>
+        <p style="color:var(--text-muted);line-height:1.75;margin-top:10px;font-size:0.9rem;">
+          Rather than training heavy models from scratch, the pipeline combines pretrained YOLOv8n/v11 (fine-tuned on 150–300 custom
+          ball/paddle frames), ByteTrack multi-object tracking, Kalman smoothing, MediaPipe Pose (33 landmarks), and OpenCV
+          4-corner homography.
+        </p>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <span class="eyebrow">4-Week Execution Plan</span>
+      <h2>30-Day Build Roadmap</h2>
+    </div>
+    <div class="grid-4">
+      <div class="panel">
+        <span class="tag lime">Week 1</span>
+        <h4 style="color:#fff;margin-top:10px;font-family:var(--font-body);">Detection &amp; Court</h4>
+        <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.65;margin-top:8px;">
+          OpenCV video I/O, YOLOv8 setup, Roboflow custom ball/paddle annotation, fine-tuning, and 4-corner court boundary calibration.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="tag cyan">Week 2</span>
+        <h4 style="color:#fff;margin-top:10px;font-family:var(--font-body);">Tracking &amp; Pose</h4>
+        <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.65;margin-top:8px;">
+          ByteTrack persistent IDs, Kalman filter ball smoothing, MediaPipe 33-landmark pose on player crops, and homography mapping.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="tag violet">Week 3</span>
+        <h4 style="color:#fff;margin-top:10px;font-family:var(--font-body);">Action &amp; Analytics</h4>
+        <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.65;margin-top:8px;">
+          Rule-based shot classifier (serve, forehand, backhand, volley, dink, lob, smash), rally length, accuracy, speed, and heatmaps.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="tag green">Week 4</span>
+        <h4 style="color:#fff;margin-top:10px;font-family:var(--font-body);">Coaching &amp; Web App</h4>
+        <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.65;margin-top:8px;">
+          Explainable decision-table coaching rules, FastAPI/Flask API endpoints, complete 15-page frontend, PDF/JSON reports &amp; demo.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:34px;">
+      <h3 style="color:#fff;font-family:var(--font-body);font-size:1.1rem;margin-bottom:14px;">Technology Stack</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="tag cyan">Python 3.10+</span>
+        <span class="tag cyan">OpenCV</span>
+        <span class="tag violet">Ultralytics YOLOv8 / v11</span>
+        <span class="tag violet">ByteTrack</span>
+        <span class="tag lime">Kalman Filter (filterpy)</span>
+        <span class="tag green">MediaPipe Pose</span>
+        <span class="tag blue">NumPy / Pandas</span>
+        <span class="tag blue">Scikit-learn</span>
+        <span class="tag violet">FastAPI / Flask (Planned)</span>
+        <span class="tag lime">HTML5 / CSS3 / JS / Canvas</span>
+        <span class="tag cyan">Chart.js</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+</body>
+</html>

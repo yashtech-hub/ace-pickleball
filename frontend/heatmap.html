@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Court Heatmap Explorer — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+<style>
+  .ctrl-chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .ctrl-chip.active {
+    background: rgba(0,220,255,0.18);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(0,220,255,0.2);
+  }
+  .legend-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #22c55e, #facc15, #f43f5e);
+    margin: 10px 0 6px;
+  }
+</style>
+</head>
+<body data-page="heatmap">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap hero-row">
+    <div>
+      <span class="eyebrow">Spatial Density Map</span>
+      <h1>Court Heatmap Explorer</h1>
+      <p>Analyze where players and the ball spent the most time using real-world homography-projected positions across Kitchen, Mid-court, and Baseline.</p>
+    </div>
+    <select class="ace-select-pill" id="match-picker" aria-label="Select match"></select>
+  </div>
+</header>
+
+<section class="section" style="padding-top:36px;">
+  <div class="wrap grid-2" style="grid-template-columns:1.6fr 0.75fr;align-items:start;">
+    <div class="glass-strong" style="padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="entity-group">
+          <button type="button" class="ctrl-chip active" data-entity="p1">Player 1</button>
+          <button type="button" class="ctrl-chip" data-entity="p2">Player 2</button>
+          <button type="button" class="ctrl-chip" data-entity="ball">Ball Density</button>
+          <button type="button" class="ctrl-chip" data-entity="both">Both Players</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="export-hm-btn">⬇ Save PNG</button>
+      </div>
+      <canvas id="big-heatmap" width="900" height="500" style="width:100%;border-radius:16px;border:1px solid rgba(255,255,255,0.12);"></canvas>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:18px;">
+      <div class="panel">
+        <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;">Zone Filter</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="zone-group">
+          <button type="button" class="ctrl-chip active" data-zone="all">All Court</button>
+          <button type="button" class="ctrl-chip" data-zone="kitchen">Kitchen / NVZ</button>
+          <button type="button" class="ctrl-chip" data-zone="mid">Mid-Court</button>
+          <button type="button" class="ctrl-chip" data-zone="baseline">Baseline</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;">Palette &amp; Intensity</h4>
+        <div style="display:flex;gap:8px;margin-bottom:16px;" id="palette-group">
+          <button type="button" class="ctrl-chip active" data-pal="thermal">Thermal</button>
+          <button type="button" class="ctrl-chip" data-pal="cyan">Neon Cyan</button>
+        </div>
+        <label for="intensity-range" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);display:flex;justify-content:space-between;">
+          <span>Heat Intensity</span><span id="intensity-val">1.0×</span>
+        </label>
+        <input id="intensity-range" type="range" min="0.5" max="1.5" step="0.05" value="1" style="width:100%;margin-top:8px;accent-color:var(--lime);">
+        <div class="legend-bar" id="legend-bar"></div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim);">
+          <span>Low Density</span><span>Medium</span><span>Hotspot</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--violet-soft);margin-bottom:8px;">Coverage Summary</h4>
+        <p id="hm-summary" style="font-size:0.86rem;color:var(--text-muted);line-height:1.6;"></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+<script>
+  let match = AceData.getActiveMatch();
+  let entity = "p1";
+  let zone = "all";
+  let palette = "thermal";
+  let intensity = 1;
+
+  const picker = document.getElementById("match-picker");
+  picker.innerHTML = AceData.loadMatches().map(m =>
+    `<option value="${m.id}" ${m.id === match.id ? "selected" : ""}>${m.shortLabel}</option>`
+  ).join("");
+
+  function render() {
+    let pts = [];
+    if (entity === "p1") pts = match.players.p1.heatPoints;
+    else if (entity === "p2") pts = match.players.p2.heatPoints;
+    else if (entity === "ball") pts = match.ballHeatPoints;
+    else pts = match.players.p1.heatPoints.concat(match.players.p2.heatPoints);
+
+    AceData.drawHeatmapCanvas(document.getElementById("big-heatmap"), pts, {
+      intensity, zoneFilter: zone, overlayColor: palette
+    });
+
+    document.getElementById("legend-bar").style.background =
+      palette === "cyan"
+        ? "linear-gradient(90deg, #0ea5e9, #00dcff, #d8e85b)"
+        : "linear-gradient(90deg, #3b82f6, #22c55e, #facc15, #f43f5e)";
+
+    const summary = entity === "p1"
+      ? `${match.players.p1.name} covered ${match.players.p1.coveragePct}% of effective court area (${AceData.formatDist(match.players.p1.distanceM, match.players.p1.distancePx)}).`
+      : entity === "p2"
+      ? `${match.players.p2.name} covered ${match.players.p2.coveragePct}% of effective court area (${AceData.formatDist(match.players.p2.distanceM, match.players.p2.distancePx)}).`
+      : entity === "ball"
+      ? `Ball contact density peaks around the Non-Volley Zone (Kitchen) line across ${match.totalShots} classified shots.`
+      : `Combined spatial occupancy comparing P1 (${match.players.p1.coveragePct}%) vs P2 (${match.players.p2.coveragePct}%).`;
+    document.getElementById("hm-summary").textContent = summary;
+  }
+
+  function bindGroup(id, attr, cb) {
+    document.querySelectorAll(`#${id} .ctrl-chip`).forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(`#${id} .ctrl-chip`).forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        cb(b.dataset[attr]);
+        render();
+      });
+    });
+  }
+  bindGroup("entity-group", "entity", v => entity = v);
+  bindGroup("zone-group", "zone", v => zone = v);
+  bindGroup("palette-group", "pal", v => palette = v);
+
+  document.getElementById("intensity-range").addEventListener("input", (e) => {
+    intensity = parseFloat(e.target.value);
+    document.getElementById("intensity-val").textContent = intensity.toFixed(2) + "×";
+    render();
+  });
+
+  document.getElementById("export-hm-btn").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = document.getElementById("big-heatmap").toDataURL("image/png");
+    a.download = `ace-heatmap-${match.id}-${entity}.png`;
+    a.click();
+    aceToast("Heatmap PNG exported!");
+  });
+
+  picker.addEventListener("change", () => {
+    match = AceData.getMatchById(picker.value);
+    AceData.setActiveMatch(match.id);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

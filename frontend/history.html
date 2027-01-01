@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match History — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+<style>
+  .history-card {
+    padding: 22px 24px;
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .history-card:hover {
+    border-color: rgba(0,220,255,0.42);
+    transform: translateY(-2px);
+  }
+  .h-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body data-page="history">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap hero-row">
+    <div>
+      <span class="eyebrow">Analysis Archive</span>
+      <h1>Match History</h1>
+      <p>Search, filter, reopen, export structured JSON, or manage all previous analyses stored in your browser.</p>
+    </div>
+    <a href="upload.html" class="btn btn-lime btn-sm">+ Analyze New Match</a>
+  </div>
+</header>
+
+<section class="section" style="padding-top:36px;">
+  <div class="wrap">
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="grid-3" style="gap:14px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="search-input">Search Matches</label>
+          <input type="text" id="search-input" placeholder="Search by player, title, or ID…">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="winner-filter">Winner Filter</label>
+          <select id="winner-filter">
+            <option value="all">All Winners</option>
+            <option value="Player 1">Player 1 Wins</option>
+            <option value="Player 2">Player 2 Wins</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="sort-select">Sort Order</label>
+          <select id="sort-select">
+            <option value="newest">Newest First</option>
+            <option value="rally">Longest Rally</option>
+            <option value="speed">Highest Avg Speed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="history-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+<script>
+  const searchEl = document.getElementById("search-input");
+  const filterEl = document.getElementById("winner-filter");
+  const sortEl = document.getElementById("sort-select");
+  const listEl = document.getElementById("history-list");
+
+  function render() {
+    let matches = AceData.loadMatches();
+    const q = searchEl.value.trim().toLowerCase();
+    const wf = filterEl.value;
+    const sf = sortEl.value;
+
+    if (q) {
+      matches = matches.filter(m =>
+        m.title.toLowerCase().includes(q) ||
+        m.id.toLowerCase().includes(q) ||
+        m.players.p2.name.toLowerCase().includes(q)
+      );
+    }
+    if (wf !== "all") matches = matches.filter(m => m.winner === wf);
+    if (sf === "rally") matches.sort((a, b) => b.longestRally - a.longestRally);
+    else if (sf === "speed") matches.sort((a, b) => b.avgSpeedKmh - a.avgSpeedKmh);
+    else matches.sort((a, b) => b.date.localeCompare(a.date));
+
+    if (!matches.length) {
+      listEl.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-muted);padding:42px;">No matches match your filter. <a href="upload.html" style="color:var(--cyan);">Upload a match →</a></div>`;
+      return;
+    }
+
+    listEl.innerHTML = matches.map(m => `
+      <div class="history-card">
+        <div style="flex:1;min-width:240px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="color:#fff;font-family:var(--font-body);font-size:1.08rem;">${m.title}</h3>
+            <span class="tag ${m.winner === 'Player 1' ? 'green' : 'violet'}">Winner: ${m.winner}</span>
+          </div>
+          <div class="h-meta">
+            <span>📅 ${m.date}</span>
+            <span>🏆 ${m.score}</span>
+            <span>🔥 Longest Rally: ${m.longestRally}</span>
+            <span>⚡ ${AceData.formatSpeed(m.avgSpeedKmh, m.avgSpeedPxS)}</span>
+            <span>🎯 ${m.avgAccuracy}% Acc</span>
+            <span>ID: ${m.id}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="dashboard.html?match=${encodeURIComponent(m.id)}" class="btn btn-primary btn-sm">Dashboard</a>
+          <a href="playback.html?match=${encodeURIComponent(m.id)}" class="btn btn-ghost btn-sm">Playback</a>
+          <a href="report.html?match=${encodeURIComponent(m.id)}" class="btn btn-ghost btn-sm">Report</a>
+          <button type="button" class="btn btn-ghost btn-sm" data-json="${m.id}">JSON</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del="${m.id}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-json]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const m = AceData.getMatchById(btn.dataset.json);
+        const blob = new Blob([JSON.stringify(m, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${m.id}.json`;
+        a.click();
+        aceToast("Exported " + m.id + ".json");
+      });
+    });
+
+    listEl.querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (AceData.deleteMatch(btn.dataset.del)) {
+          aceToast("Match deleted from history");
+          render();
+        } else {
+          aceToast("Keep at least 1 match in demo history.");
+        }
+      });
+    });
+  }
+
+  searchEl.addEventListener("input", render);
+  filterEl.addEventListener("change", render);
+  sortEl.addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>

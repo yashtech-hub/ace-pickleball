@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match Comparison — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body data-page="compare">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Head-to-Head Analysis</span>
+    <h1>Match Comparison</h1>
+    <p>Compare any two analyzed matches side-by-side to track progress in rally length, ball speed, accuracy, errors, and court coverage.</p>
+  </div>
+</header>
+
+<section class="section" style="padding-top:36px;">
+  <div class="wrap">
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="grid-2" style="align-items:center;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="pick-a">Match A (Baseline)</label>
+          <select id="pick-a"></select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="pick-b">Match B (Compare Against)</label>
+          <select id="pick-b"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:24px;overflow-x:auto;">
+      <table class="ace-table">
+        <thead>
+          <tr><th>Metric</th><th id="th-a">Match A</th><th id="th-b">Match B</th><th>Delta (B − A)</th></tr>
+        </thead>
+        <tbody id="compare-body"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-card">
+        <h3>Shot Distribution Overlay</h3>
+        <div class="sub">Volume per stroke class</div>
+        <div class="chart-wrap"><canvas id="cmpShotChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Performance KPIs Comparison</h3>
+        <div class="sub">Accuracy, Coverage, Reaction &amp; Speed index</div>
+        <div class="chart-wrap"><canvas id="cmpBarChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+<script>
+  if (window.Chart) {
+    Chart.defaults.font.family = "Poppins, sans-serif";
+    Chart.defaults.color = "rgba(226,232,255,0.7)";
+  }
+
+  const matches = AceData.loadMatches();
+  const selA = document.getElementById("pick-a");
+  const selB = document.getElementById("pick-b");
+
+  selA.innerHTML = matches.map((m, i) => `<option value="${m.id}" ${i === 0 ? "selected" : ""}>${m.title} (${m.date})</option>`).join("");
+  selB.innerHTML = matches.map((m, i) => `<option value="${m.id}" ${i === Math.min(1, matches.length - 1) ? "selected" : ""}>${m.title} (${m.date})</option>`).join("");
+
+  let c1 = null, c2 = null;
+
+  function deltaTag(diff, unit, invertGood) {
+    const sign = diff > 0 ? "+" : "";
+    const good = invertGood ? diff < 0 : diff > 0;
+    const cls = diff === 0 ? "blue" : (good ? "green" : "danger");
+    return `<span class="tag ${cls}">${sign}${diff}${unit}</span>`;
+  }
+
+  function render() {
+    const a = AceData.getMatchById(selA.value);
+    const b = AceData.getMatchById(selB.value);
+    document.getElementById("th-a").textContent = a.shortLabel;
+    document.getElementById("th-b").textContent = b.shortLabel;
+
+    const rows = [
+      ["Winner", a.winner, b.winner, `<span class="tag cyan">${a.score} vs ${b.score}</span>`],
+      ["Longest Rally", a.longestRally + " shots", b.longestRally + " shots", deltaTag(b.longestRally - a.longestRally, " shots", false)],
+      ["Total Strokes", a.totalShots, b.totalShots, deltaTag(b.totalShots - a.totalShots, "", false)],
+      ["Avg Ball Speed", a.avgSpeedKmh + " km/h", b.avgSpeedKmh + " km/h", deltaTag(b.avgSpeedKmh - a.avgSpeedKmh, " km/h", false)],
+      ["Avg Shot Accuracy", a.avgAccuracy + "%", b.avgAccuracy + "%", deltaTag(b.avgAccuracy - a.avgAccuracy, "%", false)],
+      ["P1 Court Coverage", a.players.p1.coveragePct + "%", b.players.p1.coveragePct + "%", deltaTag(b.players.p1.coveragePct - a.players.p1.coveragePct, "%", false)],
+      ["P1 Unforced Errors", a.players.p1.unforcedErrors, b.players.p1.unforcedErrors, deltaTag(b.players.p1.unforcedErrors - a.players.p1.unforcedErrors, "", true)],
+      ["P1 Reaction Time", a.players.p1.reactionSec.toFixed(2) + " s", b.players.p1.reactionSec.toFixed(2) + " s", deltaTag(parseFloat((b.players.p1.reactionSec - a.players.p1.reactionSec).toFixed(2)), " s", true)]
+    ];
+
+    document.getElementById("compare-body").innerHTML = rows.map(r =>
+      `<tr><td style="color:#fff;font-weight:500;">${r[0]}</td><td style="font-family:var(--font-mono);">${r[1]}</td><td style="font-family:var(--font-mono);">${r[2]}</td><td>${r[3]}</td></tr>`
+    ).join("");
+
+    if (!window.Chart) return;
+    if (c1) c1.destroy();
+    if (c2) c2.destroy();
+    const grid = "rgba(255,255,255,0.07)";
+
+    c1 = new Chart(document.getElementById("cmpShotChart"), {
+      type: "bar",
+      data: {
+        labels: a.shotDistribution.labels,
+        datasets: [
+          { label: a.shortLabel, data: a.shotDistribution.counts, backgroundColor: "rgba(0,220,255,0.75)", borderRadius: 6 },
+          { label: b.shortLabel, data: b.shotDistribution.counts, backgroundColor: "rgba(167,139,250,0.78)", borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: grid } }, x: { grid: { display: false } } } }
+    });
+
+    c2 = new Chart(document.getElementById("cmpBarChart"), {
+      type: "bar",
+      data: {
+        labels: ["Accuracy %", "Coverage %", "Win Rate %", "Avg Speed"],
+        datasets: [
+          { label: a.shortLabel, data: [a.avgAccuracy, a.players.p1.coveragePct, a.players.p1.winRate, a.avgSpeedKmh], backgroundColor: "rgba(216,232,91,0.82)", borderRadius: 6 },
+          { label: b.shortLabel, data: [b.avgAccuracy, b.players.p1.coveragePct, b.players.p1.winRate, b.avgSpeedKmh], backgroundColor: "rgba(34,197,94,0.78)", borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: grid } }, x: { grid: { display: false } } } }
+    });
+  }
+
+  selA.addEventListener("change", render);
+  selB.addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>

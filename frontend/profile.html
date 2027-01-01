@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile &amp; Settings — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+</head>
+<body data-page="profile">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Account &amp; Preferences</span>
+    <h1>Profile &amp; Settings</h1>
+    <p>Customize display units (km/h, mph, or px/s), motion effects, and manage saved matches stored in your browser.</p>
+  </div>
+</header>
+
+<section class="section" style="padding-top:42px;">
+  <div class="wrap grid-2" style="align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="panel" style="text-align:center;">
+        <div style="width:82px;height:82px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;font-family:var(--font-mono);font-size:1.7rem;font-weight:700;color:#060a16;box-shadow:var(--glow-cyan);" id="prof-initials">PB</div>
+        <h2 id="prof-name" style="color:#fff;font-size:1.5rem;">Guest Player</h2>
+        <p id="prof-email" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--cyan);margin-top:6px;">Demo session · localStorage</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;" id="prof-badges">
+          <span class="tag lime">TrackPB Early Adopter</span>
+          <span class="tag cyan">4-Corner Calibrator</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="color:#fff;font-family:var(--font-body);font-size:1.05rem;margin-bottom:14px;">Achievements &amp; Stats</h3>
+        <div class="grid-3" style="gap:12px;">
+          <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);text-align:center;">
+            <div id="st-matches" style="font-family:var(--font-display);font-size:1.6rem;color:var(--lime);">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim);">MATCHES</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);text-align:center;">
+            <div id="st-drills" style="font-family:var(--font-display);font-size:1.6rem;color:var(--cyan);">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim);">DRILLS DONE</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);text-align:center;">
+            <div id="st-calib" style="font-family:var(--font-display);font-size:1.6rem;color:#86efac;">OK</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-dim);">COURT JSON</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="color:#fff;font-family:var(--font-body);font-size:1.15rem;margin-bottom:18px;">Display &amp; Motion Preferences</h3>
+      <div class="field">
+        <label for="s-speed">Speed Unit</label>
+        <select id="s-speed">
+          <option value="kmh">km/h (Metric)</option>
+          <option value="mph">mph (Imperial)</option>
+          <option value="pxs">px/s (Raw TrackPB Pixels)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-dist">Distance Unit</label>
+        <select id="s-dist">
+          <option value="m">Meters (m)</option>
+          <option value="ft">Feet (ft)</option>
+          <option value="px">Pixels (px)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-skill">Self-Rated Skill Level</label>
+        <select id="s-skill">
+          <option value="3.0">3.0 — Intermediate</option>
+          <option value="3.5">3.5 — Club Competitive</option>
+          <option value="4.0">4.0 — Advanced</option>
+          <option value="4.5+">4.5+ — Tournament</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin:18px 0 22px;">
+        <label class="checkbox-row"><input type="checkbox" id="s-glow"> <span>Enable soft cursor glow effect</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="s-sparkles"> <span>Enable mouse hover sparkles</span></label>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="save-settings-btn">Save Preferences</button>
+      <hr class="divider-line" style="margin:24px 0;">
+      <h4 style="font-family:var(--font-mono);font-size:0.7rem;color:#fda4af;text-transform:uppercase;margin-bottom:10px;">Data Management</h4>
+      <button type="button" class="btn btn-danger btn-block btn-sm" id="reset-demo-btn">Reset Demo Data &amp; Calibration</button>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+<script>
+  const user = window.aceCurrentUser && window.aceCurrentUser();
+  if (user) {
+    document.getElementById("prof-name").textContent = user.name;
+    document.getElementById("prof-email").textContent = user.identifier || "Signed-in demo account";
+    document.getElementById("prof-initials").textContent = user.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  }
+
+  document.getElementById("st-matches").textContent = AceData.loadMatches().length;
+  document.getElementById("st-drills").textContent = AceData.getCompletedDrills().length;
+  document.getElementById("st-calib").textContent = localStorage.getItem(AceData.COURT_POINTS_KEY) ? "4/4" : "0/4";
+
+  const s = AceData.getSettings();
+  document.getElementById("s-speed").value = s.speedUnit;
+  document.getElementById("s-dist").value = s.distUnit;
+  document.getElementById("s-skill").value = s.skillLevel;
+  document.getElementById("s-glow").checked = s.showCursorGlow !== false;
+  document.getElementById("s-sparkles").checked = s.showSparkles !== false;
+
+  document.getElementById("save-settings-btn").addEventListener("click", () => {
+    AceData.saveSettings({
+      speedUnit: document.getElementById("s-speed").value,
+      distUnit: document.getElementById("s-dist").value,
+      skillLevel: document.getElementById("s-skill").value,
+      showCursorGlow: document.getElementById("s-glow").checked,
+      showSparkles: document.getElementById("s-sparkles").checked
+    });
+    aceToast("Preferences saved! Reload to apply motion toggles.");
+  });
+
+  document.getElementById("reset-demo-btn").addEventListener("click", () => {
+    AceData.resetAllData();
+    aceToast("Demo data & court calibration reset.");
+    setTimeout(() => location.reload(), 500);
+  });
+</script>
+</body>
+</html>

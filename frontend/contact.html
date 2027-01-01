@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact &amp; Feedback — Ace × TrackPB</title>
+<link rel="stylesheet" href="assets/ace-core.css">
+</head>
+<body data-page="contact">
+
+<nav class="site-nav" id="ace-nav"></nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Get In Touch</span>
+    <h1>Contact &amp; Feedback</h1>
+    <p>Report tracking edge cases, suggest new coaching drills, or share feedback on the Ace × TrackPB frontend prototype.</p>
+  </div>
+</header>
+
+<section class="section" style="padding-top:42px;">
+  <div class="wrap grid-2" style="align-items:start;">
+    <div class="panel">
+      <h3 style="color:#fff;font-family:var(--font-body);font-size:1.2rem;margin-bottom:16px;">Send a Message</h3>
+      <form id="contact-form" novalidate>
+        <div class="field" id="cf-name-wrap">
+          <label for="cf-name">Your Name</label>
+          <input type="text" id="cf-name" placeholder="Alex Rivera" required>
+          <div class="field-error">Please enter your name.</div>
+        </div>
+        <div class="field" id="cf-email-wrap">
+          <label for="cf-email">Email Address</label>
+          <input type="email" id="cf-email" placeholder="you@example.com" required>
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field">
+          <label for="cf-topic">Topic</label>
+          <select id="cf-topic">
+            <option>General Feedback</option>
+            <option>Court Calibration / Homography Issue</option>
+            <option>Shot Classifier Suggestion</option>
+            <option>Collaboration / Research Inquiry</option>
+          </select>
+        </div>
+        <div class="field" id="cf-msg-wrap">
+          <label for="cf-msg">Message</label>
+          <textarea id="cf-msg" rows="5" placeholder="Tell us what worked well or what we should improve…" required></textarea>
+          <div class="field-error">Please enter at least 10 characters.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Feedback</button>
+      </form>
+      <div id="cf-success" style="display:none;margin-top:18px;padding:16px;border-radius:12px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.4);color:#86efac;font-size:0.9rem;">
+        ✓ Thanks! Your feedback has been saved locally in this demo session.
+      </div>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:18px;">
+      <div class="panel">
+        <span class="tag cyan">Direct Links</span>
+        <h3 style="color:#fff;font-family:var(--font-body);font-size:1.1rem;margin:10px 0 8px;">Project Channels</h3>
+        <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.7;">
+          Built as a research-oriented pickleball computer vision project (YOLOv8 + ByteTrack + MediaPipe + OpenCV).
+          When the FastAPI/Flask backend is deployed, this form will submit directly to <code>POST /feedback</code>.
+        </p>
+      </div>
+      <div class="panel">
+        <h4 style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--lime);margin-bottom:10px;">Recent Local Submissions</h4>
+        <div id="fb-history" style="font-size:0.82rem;color:var(--text-muted);">No feedback submitted yet.</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<footer class="site-footer" id="ace-footer"></footer>
+
+<script src="assets/ace-data.js"></script>
+<script src="assets/ace-app.js"></script>
+<script>
+  const FB_KEY = "ace_feedback_v1";
+  function loadFb() {
+    try { return JSON.parse(localStorage.getItem(FB_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function renderFb() {
+    const list = loadFb();
+    const el = document.getElementById("fb-history");
+    if (!list.length) { el.textContent = "No feedback submitted yet."; return; }
+    el.innerHTML = list.slice(0, 4).map(item =>
+      `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <strong style="color:#fff;">${item.topic}</strong> · <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--cyan);">${item.date}</span>
+        <div style="margin-top:4px;color:var(--text-muted);">${item.message}</div>
+      </div>`
+    ).join("");
+  }
+  renderFb();
+
+  document.getElementById("contact-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let ok = true;
+    const n = document.getElementById("cf-name").value.trim();
+    const em = document.getElementById("cf-email").value.trim();
+    const msg = document.getElementById("cf-msg").value.trim();
+    const topic = document.getElementById("cf-topic").value;
+
+    document.getElementById("cf-name-wrap").classList.toggle("invalid", n.length < 2);
+    if (n.length < 2) ok = false;
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+    document.getElementById("cf-email-wrap").classList.toggle("invalid", !validEmail);
+    if (!validEmail) ok = false;
+    document.getElementById("cf-msg-wrap").classList.toggle("invalid", msg.length < 10);
+    if (msg.length < 10) ok = false;
+    if (!ok) return;
+
+    const list = loadFb();
+    list.unshift({ name: n, email: em, topic, message: msg, date: new Date().toLocaleDateString() });
+    localStorage.setItem(FB_KEY, JSON.stringify(list));
+    document.getElementById("cf-success").style.display = "block";
+    e.target.reset();
+    renderFb();
+    aceToast("Feedback submitted!");
+  });
+</script>
+</body>
+</html>
